@@ -1,0 +1,667 @@
+{
+  "schemaVersion": 4,
+  "slug": "hibob",
+  "app": {
+    "name": "HiBob",
+    "website": "https://www.hibob.com/",
+    "developerPortal": null
+  },
+  "useCase": {
+    "summary": "An AI agent product that reads and updates data in customer accounts.",
+    "scopes": [],
+    "changesIf": []
+  },
+  "outcome": "partner_only",
+  "completeness": {
+    "status": "complete",
+    "missing": []
+  },
+  "checkedAt": "2026-12-23",
+  "verdict": {
+    "headline": "HiBob only opens OAuth to approved partners. Apply first, because you need approval before you can build or test.",
+    "difficulty": "closed",
+    "difficultyReason": "You must be accepted as a partner, then pass a technical review and a listing review.",
+    "handsOn": {
+      "text": "About 3 to 7 days once you are accepted: 1 to 2 days to build and test sign-in with a coding agent, and 2 to 5 days for the listing, user guide and video.",
+      "basis": "estimated",
+      "evidence": []
+    },
+    "wait": {
+      "official": {
+        "text": "HiBob's docs don't give a time.",
+        "unknown": true,
+        "evidence": []
+      },
+      "reported": {
+        "text": "About two weeks for the app review, according to Merge. That does not include the partner application.",
+        "evidence": [
+          "f4"
+        ]
+      }
+    },
+    "biggestBlocker": {
+      "text": "You can't create or test an app until HiBob accepts you as a partner. We found no published time for that decision.",
+      "evidence": [
+        "apply"
+      ]
+    },
+    "startToday": "Submit HiBob's partner application form at https://www.hibob.com/partner/.",
+    "evidence": [
+      "f1",
+      "apply",
+      "f3"
+    ]
+  },
+  "alternatives": [
+    {
+      "kind": "mcp",
+      "available": "yes",
+      "text": "HiBob has an MCP server at `https://mcp.hibob.com/mcp`, and it advertises automatic registration. We haven't connected to it, so check that HiBob allows your use before relying on it.",
+      "registration": {
+        "clientIdDocument": "yes",
+        "dynamic": "yes"
+      },
+      "evidence": [
+        "mcp-test"
+      ]
+    },
+    {
+      "kind": "api_key",
+      "available": "no",
+      "text": "Service users are for integrations a customer builds for itself. Marketplace apps aren't allowed to use them.",
+      "evidence": [
+        "service-users",
+        "oauth-only"
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "level": "me",
+      "possible": "after_review",
+      "needs": "HiBob must accept you as a partner. You then get a test account and development credentials.",
+      "limits": [],
+      "evidence": [
+        "f2",
+        "apply"
+      ]
+    },
+    {
+      "level": "first_customers",
+      "possible": "after_review",
+      "needs": "Your app must pass both reviews. You then switch to production credentials.",
+      "limits": [],
+      "evidence": [
+        "f3",
+        "go-live"
+      ]
+    },
+    {
+      "level": "anyone",
+      "possible": "after_review",
+      "needs": "The same two reviews.",
+      "limits": [
+        "Each customer approves all your scopes or none"
+      ],
+      "evidence": [
+        "f3",
+        "locked"
+      ]
+    }
+  ],
+  "decisions": [],
+  "steps": [
+    {
+      "id": "apply",
+      "phase": "create",
+      "title": "Apply to be a partner",
+      "owner": "human",
+      "instruction": "Submit the partner application form at https://www.hibob.com/partner/. Once accepted, sign the Terms and Conditions.",
+      "doneWhen": "You have a Bob Partner account and a Developer Portal invitation.",
+      "needs": [],
+      "evidence": [
+        "apply"
+      ],
+      "humanReason": "You apply for your company and accept a legal agreement."
+    },
+    {
+      "id": "create-app",
+      "phase": "create",
+      "title": "Create the app",
+      "owner": "human",
+      "instruction": "In the Developer Portal, open My apps and select Create app. Fill in the basic information, choose how customers install it, and add your redirect URI and scopes. Request only scopes you can show in use.",
+      "doneWhen": "The development client ID and secret are in your secret store.",
+      "needs": [
+        "apply"
+      ],
+      "evidence": [
+        "f6",
+        "f7",
+        "go-live",
+        "technical"
+      ],
+      "humanReason": "You sign in and handle the client secret."
+    },
+    {
+      "id": "sign-in",
+      "phase": "connect",
+      "title": "Build the sign-in flow",
+      "owner": "agent",
+      "instruction": "Send customers to the App Installation URL, exchange the code for tokens, and store them for each customer's company.",
+      "doneWhen": "A test company can install the app, and a refresh returns new tokens.",
+      "needs": [
+        "create-app"
+      ],
+      "evidence": [
+        "f8",
+        "f10",
+        "f11",
+        "tokens",
+        "company-id"
+      ],
+      "details": "Exchange the code within 5 minutes:\n\n```\nPOST https://auth.app.hibob.com/oauth2/v1/apps/token\nContent-Type: application/x-www-form-urlencoded\n\ngrant_type=authorization_code&code=CODE&redirect_uri=REDIRECT_URI&client_id=CLIENT_ID&client_secret=CLIENT_SECRET\n```\n\n- Access tokens last 5 minutes. Refresh at the same address with `grant_type=refresh_token`, and save the new refresh token every time.\n- A refresh token expires after 4 weeks without use.\n- Store tokens with the `companyId` found inside the access token.\n- Watch for a refresh that fails with `400 invalid_grant`. It can mean the customer uninstalled the app."
+    },
+    {
+      "id": "materials",
+      "phase": "approval",
+      "title": "Prepare the listing, user guide and video",
+      "owner": "agent_prepares",
+      "instruction": "Have your agent draft the listing text, the public user guide and a video script that shows every scope in use. Record the video no more than 14 days before you submit, using the same app ID.",
+      "doneWhen": "The guide is public, and the video shows every requested scope.",
+      "needs": [
+        "sign-in"
+      ],
+      "evidence": [
+        "technical",
+        "video",
+        "f3"
+      ],
+      "humanReason": "You record the video and approve what is published."
+    },
+    {
+      "id": "submit",
+      "phase": "approval",
+      "title": "Submit and go live",
+      "owner": "human",
+      "instruction": "Select Submit for review in the Developer Portal. After approval, agree a go-live date and switch to the production credentials.",
+      "doneWhen": "The app is live and a customer can install it.",
+      "needs": [
+        "materials"
+      ],
+      "evidence": [
+        "f3",
+        "go-live"
+      ],
+      "humanReason": "You submit for your company and handle the production secret."
+    }
+  ],
+  "approval": {
+    "requiredFor": "anyone",
+    "requirements": [
+      {
+        "text": "Technical review checks your scopes, certification video and public user guide.",
+        "evidence": [
+          "technical"
+        ]
+      },
+      {
+        "text": "Listing review also has to pass before you go live.",
+        "evidence": [
+          "f3"
+        ]
+      },
+      {
+        "text": "Security review is mandatory only for Payroll and Global Payroll apps. You can start it as soon as you sign the terms.",
+        "evidence": [
+          "security"
+        ]
+      }
+    ],
+    "reviewTime": {
+      "official": {
+        "text": "HiBob's docs don't give a time.",
+        "unknown": true,
+        "evidence": []
+      },
+      "reported": {
+        "text": "About two weeks for the app review, according to Merge. That does not include the partner application.",
+        "evidence": [
+          "f4"
+        ]
+      }
+    },
+    "ifRejected": {
+      "text": "HiBob can return a submitted version to Draft so you can edit and resubmit it.",
+      "evidence": [
+        "f5"
+      ]
+    }
+  },
+  "blockers": [
+    {
+      "symptom": "\"App is already installed in DEV mode\"",
+      "cause": "Development credentials connect to one test company at a time.",
+      "fix": "Select Uninstall on the app's OAuth tab in the Developer Portal, then connect again.",
+      "evidence": [
+        "f13"
+      ]
+    },
+    {
+      "symptom": "A HiBob connection that uses a service user stops working",
+      "cause": "Merge reports that HiBob turns this off for marketplace integrations on 31 December 2026.",
+      "fix": "Move those customers to an approved OAuth app before then.",
+      "evidence": [
+        "basic-auth-end"
+      ]
+    }
+  ],
+  "contact": {
+    "where": "partnersupport@hibob.io, for technical help once you are a partner",
+    "when": "If a review stalls, or before you choose scopes you are unsure about.",
+    "draft": "We're building an AI agent that reads and updates HiBob data for our customers. Which scopes and user guide sections will you expect for this kind of app, and how long do the technical and listing reviews usually take?"
+  },
+  "unknowns": [
+    {
+      "question": "How long does HiBob take to decide on a partner application?",
+      "whyItMatters": "Nothing can be built or tested until it's accepted.",
+      "howToResolve": "Ask HiBob when you apply."
+    },
+    {
+      "question": "Does HiBob publish an official review time?",
+      "whyItMatters": "We only found one company's experience.",
+      "howToResolve": "Ask HiBob partner support."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "f1",
+      "claim": "HiBob offers OAuth app integrations to approved Marketplace and technology partners only.",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "Getting started with OAuth app integrations",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f2",
+      "claim": "Approved partners receive a Bob Partner account and Developer Portal access, allowing them to test their app in Dev mode before review.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Initial setup",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f3",
+      "claim": "HiBob requires both a technical review and a listing review before go-live, with a security review mandatory for Payroll and Global Payroll.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Submit for review",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f4",
+      "claim": "Merge says HiBob's app review takes about two weeks end to end in its experience.",
+      "url": "https://help.merge.dev/articles/2007472996",
+      "section": "Review, approval and production credentials",
+      "source": "company_guide",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f5",
+      "claim": "If HiBob needs changes, the team can return a submitted version to Draft so the developer can edit and resubmit it.",
+      "url": "https://apidocs.hibob.com/marketplace/manage-app-versions",
+      "section": "Submit a version for review",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f13",
+      "claim": "Merge says development credentials connect one test company at a time. If the app is already installed in DEV mode, uninstall it on the OAuth tab in the Developer Portal and connect again.",
+      "url": "https://help.merge.dev/articles/2007472996",
+      "section": "Troubleshooting",
+      "source": "company_guide",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "mcp-test",
+      "status": "tested",
+      "claim": "HiBob's MCP server at https://mcp.hibob.com/mcp advertises both automatic registration methods: client ID metadata documents and the older dynamic registration.",
+      "attempt": "We requested https://mcp.hibob.com/.well-known/oauth-authorization-server without signing in.",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f6",
+      "claim": "To create an app, log in to the Developer Portal, select My apps, click Create app, and fill in Basic Information, installation mode, redirect URI, and scopes.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Create and submit your app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f7",
+      "claim": "Scopes are set in the Developer Portal under Scopes by clicking Manage scopes, expanding topics, selecting required actions, and clicking Apply and Save.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Create and submit your app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f8",
+      "claim": "Users connect by calling the App Installation URL or testing URL, which accepts query parameters app_id, scopes, redirect_uri, state, and mode=dev.",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "Step 6: Start installation from your landing page or app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f9",
+      "claim": "During consent, the user reviews app permissions and selects the People data access audience by choosing All company, Select by condition, or Select by name.",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "Scopes and people data access",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f10",
+      "claim": "Authorization codes expire after 5 minutes and are exchanged via a POST request to https://auth.app.hibob.com/oauth2/v1/apps/token using application/x-www-form-urlencoded with grant_type=authorization_code, code, redirect_uri, client_id, and client_secret.",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "Step 4: Exchange code for tokens",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f11",
+      "claim": "Calling the Public API requires passing an Authorization header with a Bearer access token to https://api.hibob.com/v1/....",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "Step 7: Using the tokens to call the Public API",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "apply",
+      "claim": "If you aren't a partner, submit the partner application form. After approval you sign the Terms and Conditions, get a Bob Partner account for building and testing, and are invited to the Developer Portal.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Initial setup",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "oauth-only",
+      "claim": "Marketplace apps must use OAuth 2.0. Service users and other token methods are not allowed for them.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Create and submit your app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "service-users",
+      "claim": "Integrations that customers build themselves should use service users instead of OAuth.",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "OAuth 2.0",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "go-live",
+      "claim": "After approval you agree a go-live date with HiBob and replace your development credentials with the production ones. The app is then published in the Marketplace.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Schedule deployment and go live",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "technical",
+      "claim": "Technical review checks your scopes, a certification video and a public user guide. Every scope you request needs a clear use in the video.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Technical review",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "video",
+      "claim": "The video must be recorded up to 14 days before your first submission, with the same app ID you submit.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Video requirements",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "security",
+      "claim": "Security review is mandatory for Payroll and Global Payroll apps and optional for others. You can start it once you sign the Terms and Conditions.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Security Review",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "support",
+      "claim": "For technical help, HiBob asks partners to email partnersupport@hibob.io.",
+      "url": "https://apidocs.hibob.com/marketplace/add-and-submit-an-app",
+      "section": "Contact us",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "tokens",
+      "claim": "Access tokens last 5 minutes. A refresh token expires if unused for 4 weeks, and every refresh returns a new one that replaces it.",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "Step 8: Implement refresh flow",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "company-id",
+      "claim": "Store tokens with the companyId, which is a claim inside the access token. HiBob sends no uninstall notice: watch for refresh errors with code 400 and invalid_grant.",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "Step 4: Exchange code for tokens",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "locked",
+      "claim": "Customers approve all requested scopes or none. To change scopes or the employees your app can see, they must uninstall and install again.",
+      "url": "https://apidocs.hibob.com/reference/oauth-20",
+      "section": "How customers approve scopes",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "basic-auth-end",
+      "claim": "Merge reports that HiBob turns off service user access for marketplace integrations on 31 December 2026.",
+      "url": "https://help.merge.dev/articles/2007472996",
+      "section": "Overview",
+      "source": "company_guide",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "notes": [
+    {
+      "page": "set_up",
+      "text": "During consent, the user reviews app permissions and selects the People data access audience by choosing All company, Select by condition, or Select by name.",
+      "evidence": [
+        "f9"
+      ]
+    },
+    {
+      "page": "set_up",
+      "text": "To change scopes or the employees your app can see, a customer must uninstall your app and install it again.",
+      "evidence": [
+        "locked"
+      ]
+    },
+    {
+      "page": "approval",
+      "text": "For technical help, HiBob asks partners to email partnersupport@hibob.io.",
+      "evidence": [
+        "support"
+      ]
+    }
+  ]
+}

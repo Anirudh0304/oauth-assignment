@@ -1,0 +1,19 @@
+# Settings for Render's free plan. Render asks for the two keys when you create the service, and they never go in this file.
+services:
+  - type: web
+    name: oauth-guides
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # The free plan has no disk, so guides written live are lost when the site sleeps or restarts. The site tells visitors.
+      - key: GUIDES_ARE_TEMPORARY
+        value: "1"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false

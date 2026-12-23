@@ -1,0 +1,1162 @@
+{
+  "schemaVersion": 4,
+  "slug": "xero",
+  "app": {
+    "name": "Xero",
+    "website": "https://www.xero.com/",
+    "developerPortal": "https://developer.xero.com/"
+  },
+  "useCase": {
+    "summary": "An AI agent, sold to many companies, that reads and updates invoices and contacts in their Xero organisations.",
+    "scopes": [
+      "offline_access",
+      "accounting.invoices",
+      "accounting.contacts"
+    ],
+    "changesIf": [
+      {
+        "text": "If the agent only reads data, use `accounting.invoices.read` and `accounting.contacts.read`.",
+        "evidence": [
+          "scopes"
+        ]
+      },
+      {
+        "text": "If you only connect your own organisation, choose `Just my organisation`. It has its own free and paid plans.",
+        "evidence": [
+          "f11",
+          "f17"
+        ]
+      },
+      {
+        "text": "If you need the Journals endpoint, the Practice Manager API or bulk connections, you need the Advanced plan, a security assessment and approval of your use case.",
+        "evidence": [
+          "f13"
+        ]
+      },
+      {
+        "text": "If your product is in banking, payments, lending or insurance, you need Xero's approval before you can apply for certification.",
+        "evidence": [
+          "prior-approval"
+        ]
+      }
+    ]
+  },
+  "outcome": "review_required",
+  "completeness": {
+    "status": "complete",
+    "missing": []
+  },
+  "checkedAt": "2026-12-23",
+  "verdict": {
+    "headline": "You can connect 5 organisations free and 50 for $35 AUD a month. Going past 50 needs Xero's certification, and that needs 10 active customers first.",
+    "difficulty": "moderate",
+    "difficultyReason": "Creating the app is self-serve and your first customers can connect without a review. Certification checks how your integration works, not only a form.",
+    "handsOn": {
+      "text": "About 2 to 4 days: 15 to 30 minutes to create the app, 1 to 3 hours to build and test sign-in with a coding agent, and 1 to 3 days for the connection page, error messages and other things certification checks. Finding 10 customers is extra.",
+      "basis": "estimated",
+      "evidence": []
+    },
+    "wait": {
+      "official": {
+        "text": "None for your first 50 organisations. We found no time for certification.",
+        "evidence": [
+          "c1"
+        ]
+      },
+      "reported": {
+        "text": "One integration company says each reply about Practice Manager API access took days to weeks. We found no reports for certification that give a time.",
+        "evidence": [
+          "f16"
+        ]
+      }
+    },
+    "biggestBlocker": {
+      "text": "Ten real organisations have to be using your app before you can apply for certification. Starter only allows 5, so you need the paid Core plan to get there.",
+      "evidence": [
+        "ten-customers",
+        "f6",
+        "c1"
+      ]
+    },
+    "startToday": "Create a `Multiple organisations` app and line up 10 customers who will really use it. You can't apply for certification without them.",
+    "evidence": [
+      "c1",
+      "f6",
+      "f8",
+      "ten-customers",
+      "f17"
+    ]
+  },
+  "alternatives": [
+    {
+      "kind": "mcp",
+      "available": "yes",
+      "text": "Xero has a developer MCP server at `https://api.xero.com/mcp/v1`. It saves you writing API calls, but you still create your own app, and the same connection limits and certification rules apply.",
+      "registration": {
+        "clientIdDocument": "unknown",
+        "dynamic": "unknown"
+      },
+      "evidence": [
+        "mcp-docs"
+      ]
+    },
+    {
+      "kind": "other",
+      "available": "yes",
+      "text": "A second Xero server, `https://mcp.xero.com/mcp`, advertises automatic registration, so an agent may be able to connect without your own app. We haven't tried signing in, so check that Xero allows your use.",
+      "evidence": [
+        "mcp-test"
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "level": "me",
+      "possible": "yes",
+      "needs": "A free Xero developer app. You can connect your own organisation or the Demo Company.",
+      "limits": [
+        "Starter allows 1,000 API calls a day for each organisation."
+      ],
+      "evidence": [
+        "f2",
+        "f17",
+        "f38"
+      ]
+    },
+    {
+      "level": "first_customers",
+      "possible": "yes",
+      "needs": "A `Multiple organisations` app. Starter covers 5 organisations. Core covers 50 for $35 AUD a month.",
+      "limits": [
+        "A customer that already uses five uncertified apps can't add yours.",
+        "Core takes effect from the next calendar month."
+      ],
+      "evidence": [
+        "f6",
+        "f8",
+        "c1",
+        "five-uncertified",
+        "manage-plan"
+      ]
+    },
+    {
+      "level": "anyone",
+      "possible": "after_review",
+      "needs": "The Plus plan at $245 AUD a month, which needs certification.",
+      "limits": [
+        "Plus stops at 1,000 organisations. Advanced allows 10,000 and also needs a security assessment every year."
+      ],
+      "evidence": [
+        "f6",
+        "f8",
+        "apply"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "question": "One organisation or many?",
+      "recommend": "`Multiple organisations`.",
+      "why": "Each customer has its own Xero organisation, and the other type only connects to one.",
+      "otherwise": "`Just my organisation` suits an internal tool. It connects to one organisation only.",
+      "reversible": "unknown",
+      "evidence": [
+        "f17",
+        "f11",
+        "c2"
+      ]
+    },
+    {
+      "question": "Which sign-in flow?",
+      "recommend": "The authorization code flow.",
+      "why": "It fits a product with a server that can keep the client secret.",
+      "otherwise": "Use PKCE for a desktop or mobile app. Client Credentials only works for one organisation, and Custom Connections closed to new apps on 1 December 2026.",
+      "reversible": "unknown",
+      "evidence": [
+        "f1",
+        "f18"
+      ]
+    },
+    {
+      "question": "Certification only, or an App Store listing too?",
+      "recommend": "Certification only, to begin with.",
+      "why": "Certification is what lifts the 50-organisation limit. A listing is optional on Plus and Advanced.",
+      "otherwise": "A listing puts you in front of Xero's customers. It is required on Enterprise.",
+      "reversible": "yes",
+      "evidence": [
+        "f8",
+        "f12"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-app",
+      "phase": "create",
+      "title": "Create the app in the Xero developer portal",
+      "owner": "human",
+      "instruction": "In My Apps, create a `Multiple organisations` app that uses the authorization code flow. Add your callback address, then save the client ID and client secret.",
+      "doneWhen": "You have a client ID, and the client secret is in your secret manager.",
+      "needs": [],
+      "evidence": [
+        "f1",
+        "f17",
+        "f19",
+        "f22",
+        "no-xero-name"
+      ],
+      "humanReason": "You have to sign in to Xero and save the client secret.",
+      "details": "- Xero shows the client secret once.\n- Callback addresses need `https://`. For testing you can use `http://localhost/`, but not `http://127.0.0.1`.\n- You can add more addresses later on the app's Configuration page.\n- Leave \"Xero\" out of the app's name. A certified app can't have it."
+    },
+    {
+      "id": "send-to-sign-in",
+      "phase": "connect",
+      "title": "Send users to Xero to sign in",
+      "owner": "agent",
+      "instruction": "Build a connect link with your client ID, callback address, scopes and a random `state` value.",
+      "doneWhen": "After approving access, you return to your callback with a `code` and the same `state`.",
+      "needs": [
+        "create-app"
+      ],
+      "evidence": [
+        "f23",
+        "f27",
+        "f28",
+        "f30",
+        "scopes",
+        "granular",
+        "scopes-add"
+      ],
+      "details": "```text\nhttps://login.xero.com/identity/connect/authorize\n  ?response_type=code\n  &client_id=<CLIENT_ID>\n  &redirect_uri=<REDIRECT_URI>\n  &scope=offline_access%20accounting.invoices%20accounting.contacts\n  &state=<RANDOM_STATE>\n```\n\n- The `code` works once and expires after 5 minutes. If the user says no, you get an `error` instead.\n- The user picks which organisations to connect.\n- Don't use older scopes such as `accounting.transactions`. They stop working in September 2027.\n- You can add scopes later by sending the user through again. To take one away, you have to revoke the token."
+    },
+    {
+      "id": "exchange-tokens",
+      "phase": "connect",
+      "title": "Exchange the code and keep the connection alive",
+      "owner": "agent",
+      "instruction": "Exchange the `code` for tokens on your server, store them encrypted, and refresh them before they expire.",
+      "doneWhen": "A refresh returns two new tokens, and your app saves both.",
+      "needs": [
+        "send-to-sign-in"
+      ],
+      "evidence": [
+        "f33",
+        "f34",
+        "f35",
+        "f36"
+      ],
+      "details": "Exchange the code:\n\n```bash\ncurl -X POST https://identity.xero.com/connect/token \\\n  -H \"Authorization: Basic <BASE64_OF_CLIENT_ID:CLIENT_SECRET>\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=authorization_code&code=<CODE>&redirect_uri=<REDIRECT_URI>\"\n```\n\nRefresh:\n\n```bash\ncurl -X POST https://identity.xero.com/connect/token \\\n  -H \"Authorization: Basic <BASE64_OF_CLIENT_ID:CLIENT_SECRET>\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"grant_type=refresh_token&refresh_token=<REFRESH_TOKEN>\"\n```\n\n- Access tokens last 30 minutes and refresh tokens 60 days.\n- You only get a refresh token if you asked for `offline_access`.\n- Every refresh returns a new refresh token. If you lose the response, the old one still works for 30 minutes.\n\nDisconnect a user completely:\n\n```bash\ncurl -X POST https://identity.xero.com/connect/revocation \\\n  -H \"Authorization: Basic <BASE64_OF_CLIENT_ID:CLIENT_SECRET>\" \\\n  -H \"Content-Type: application/x-www-form-urlencoded\" \\\n  -d \"token=<REFRESH_TOKEN>\"\n```"
+    },
+    {
+      "id": "call-api",
+      "phase": "connect",
+      "title": "List the connected organisations and call the API",
+      "owner": "agent",
+      "instruction": "After each sign-in, save the `tenantId` of every connected organisation and send it with each API request.",
+      "doneWhen": "You can read an invoice from the Demo Company.",
+      "needs": [
+        "exchange-tokens"
+      ],
+      "evidence": [
+        "f37",
+        "f38"
+      ],
+      "details": "List the organisations:\n\n```bash\ncurl https://api.xero.com/connections \\\n  -H \"Authorization: Bearer <ACCESS_TOKEN>\"\n```\n\nTest request:\n\n```bash\ncurl https://api.xero.com/api.xro/2.0/Invoices \\\n  -H \"Authorization: Bearer <ACCESS_TOKEN>\" \\\n  -H \"xero-tenant-id: <TENANT_ID>\" \\\n  -H \"Accept: application/json\"\n```\n\n- For each organisation: 60 calls a minute, 5 at a time, and 1,000 a day on Starter or 5,000 on paid plans.\n- For your whole app: 10,000 calls a minute.\n- Remove one organisation with `DELETE https://api.xero.com/connections/<CONNECTION_ID>`."
+    },
+    {
+      "id": "connection-page",
+      "phase": "connect",
+      "title": "Build the connection page certification asks for",
+      "owner": "agent",
+      "instruction": "Show which organisation is connected and whether the connection works. Add buttons to connect and disconnect, and handle a customer disconnecting inside Xero.",
+      "doneWhen": "You can disconnect from both sides, and your page shows the right status each time.",
+      "needs": [
+        "call-api"
+      ],
+      "evidence": [
+        "checkpoints"
+      ],
+      "details": "Certification also checks that you:\n\n- ask only for scopes you can explain\n- show users Xero's error details, so they can fix the problem\n- let users choose the accounts and tax rates you write to, if you create data\n- add your login address to `Login URL for launcher` in the portal"
+    },
+    {
+      "id": "first-five",
+      "phase": "first_customers",
+      "title": "Connect your first 5 organisations",
+      "owner": "agent_prepares",
+      "instruction": "Invite customers to connect. Track how many organisations are connected, because Xero stops the sixth on Starter.",
+      "doneWhen": "Up to 5 customer organisations are connected and in use.",
+      "needs": [
+        "connection-page"
+      ],
+      "evidence": [
+        "f6",
+        "f10",
+        "five-uncertified"
+      ],
+      "humanReason": "You choose the customers and invite them.",
+      "details": "- Connections are counted for each app, and two apps can't share a limit.\n- If a customer can't connect, check whether they already use five uncertified apps."
+    },
+    {
+      "id": "move-to-core",
+      "phase": "first_customers",
+      "title": "Move to Core to reach 10 customers",
+      "owner": "human",
+      "instruction": "On the app's Manage plan page, add a card and buy Core before you need the sixth connection.",
+      "doneWhen": "The app is on Core and 10 real organisations have used it in the last 30 days.",
+      "needs": [
+        "first-five"
+      ],
+      "evidence": [
+        "f6",
+        "manage-plan",
+        "ten-customers",
+        "f15",
+        "egress"
+      ],
+      "humanReason": "You add a payment card and agree to the cost.",
+      "details": "- Core costs $35 AUD a month before tax and allows 50 organisations.\n- It takes effect from the next calendar month, so buy it early.\n- It includes 10 GB of data read a month. More costs $2.40 AUD per GB.\n- Demo companies don't count toward the 10."
+    },
+    {
+      "id": "get-certified",
+      "phase": "approval",
+      "title": "Apply for Plus and get certified",
+      "owner": "agent_prepares",
+      "instruction": "On the Manage plan page, apply for Plus. Your agent can compare your app with the checkpoints first and list what's missing.",
+      "doneWhen": "Xero confirms the certification and your app is on Plus.",
+      "needs": [
+        "move-to-core"
+      ],
+      "evidence": [
+        "apply",
+        "manage-plan",
+        "checkpoints",
+        "signup-prereq",
+        "signup-optional",
+        "f6"
+      ],
+      "humanReason": "You submit the application and agree to the cost.",
+      "details": "- Have a test account ready for Xero's reviewers.\n- Ask Xero whether you need Sign Up with Xero. Its pages disagree.\n- Plus costs $245 AUD a month before tax and allows 1,000 organisations."
+    },
+    {
+      "id": "security-assessment",
+      "phase": "approval",
+      "title": "Later: pass the security assessment",
+      "owner": "agent_prepares",
+      "instruction": "Before you reach 1,000 organisations or move to Advanced, complete Xero's security assessment.",
+      "doneWhen": "Xero emails you that you passed.",
+      "needs": [
+        "get-certified"
+      ],
+      "evidence": [
+        "f8",
+        "security-time",
+        "security-fail"
+      ],
+      "humanReason": "Someone responsible for security has to confirm the answers.",
+      "details": "You answer questions about your own security. Allow about 5 working days for that and 5 to 10 for Xero to check it. You repeat it every year."
+    }
+  ],
+  "approval": {
+    "requiredFor": "anyone",
+    "requirements": [
+      {
+        "text": "You are on the Core plan and apply for Plus from the Manage plan page.",
+        "evidence": [
+          "apply",
+          "manage-plan"
+        ]
+      },
+      {
+        "text": "Ten real organisations have used your integration in the last 30 days.",
+        "evidence": [
+          "ten-customers"
+        ]
+      },
+      {
+        "text": "Your integration meets the certification checkpoints: connection page, branding, App Launcher link, scopes, error handling and accurate data.",
+        "evidence": [
+          "checkpoints"
+        ]
+      },
+      {
+        "text": "Sign Up with Xero may be needed. One page gives it as an example of what Xero checks first, and another says it isn't required.",
+        "evidence": [
+          "signup-prereq",
+          "signup-optional"
+        ]
+      },
+      {
+        "text": "Advanced and Enterprise also need a security assessment, repeated every year.",
+        "evidence": [
+          "f8"
+        ]
+      }
+    ],
+    "reviewTime": {
+      "official": {
+        "text": "We found no time for certification. The security assessment takes 5 to 10 working days after you send your answers.",
+        "evidence": [
+          "security-time"
+        ]
+      },
+      "reported": {
+        "text": "One integration company says each reply about Practice Manager API access took days to weeks. We found no reports for certification that give a time.",
+        "evidence": [
+          "f16"
+        ]
+      }
+    },
+    "ifRejected": {
+      "text": "For the security assessment, you have 30 days to send a plan and 60 days to make the changes, then Xero reviews again. We didn't find a rule for a failed certification.",
+      "evidence": [
+        "security-fail"
+      ]
+    }
+  },
+  "blockers": [
+    {
+      "symptom": "A sixth customer can't connect.",
+      "cause": "Starter stops at 5 organisations for each app.",
+      "fix": "Buy Core on the Manage plan page. It takes effect from the next calendar month.",
+      "evidence": [
+        "f6",
+        "manage-plan"
+      ]
+    },
+    {
+      "symptom": "You can't submit the app for certification.",
+      "cause": "You have fewer than 10 real customers with recent API calls.",
+      "fix": "Move to Core and bring in more customers. Demo companies don't count.",
+      "evidence": [
+        "ten-customers",
+        "f6"
+      ]
+    },
+    {
+      "symptom": "One customer can't connect, but others can.",
+      "cause": "Their organisation may already use five uncertified apps.",
+      "fix": "Ask them to disconnect one they don't use. Certified apps don't count.",
+      "evidence": [
+        "five-uncertified"
+      ]
+    },
+    {
+      "symptom": "Xero rejects your callback address.",
+      "cause": "It isn't `https://`, or it uses `http://127.0.0.1`.",
+      "fix": "Use `https://`, or `http://localhost/` for testing.",
+      "evidence": [
+        "f22"
+      ]
+    },
+    {
+      "symptom": "There is no `refresh_token` in the response.",
+      "cause": "The sign-in link didn't ask for `offline_access`.",
+      "fix": "Add it to `scope` and send the user through again.",
+      "evidence": [
+        "f34"
+      ]
+    },
+    {
+      "symptom": "Practice Manager requests are blocked.",
+      "cause": "That API needs the Advanced plan, a security assessment and approval of your use case.",
+      "fix": "Ask Xero for access early. One company needed several follow-ups.",
+      "evidence": [
+        "f13",
+        "f14",
+        "f16"
+      ]
+    }
+  ],
+  "contact": {
+    "where": "api@xero.com",
+    "when": "Before you apply for certification.",
+    "draft": "Hi Xero API team,\n\nWe're building <APP_NAME>, an AI agent that works with our customers' Xero invoices and contacts. We're on the Core plan and plan to apply for Plus.\n\n1. How long does certification take at the moment?\n2. Do we need to build Sign Up with Xero? The page about building and growing an app mentions it, but the certification checkpoints say it isn't a requirement.\n3. If the review finds problems, can we fix them and carry on, or do we apply again?\n\nThank you"
+  },
+  "unknowns": [
+    {
+      "question": "How long does certification take?",
+      "whyItMatters": "You can't pass 50 organisations until it's done.",
+      "howToResolve": "Ask API support before you reach 10 customers."
+    },
+    {
+      "question": "Do you have to build Sign Up with Xero to be certified?",
+      "whyItMatters": "It's extra work, and Xero's own pages disagree.",
+      "howToResolve": "Ask API support, and include links to both pages."
+    },
+    {
+      "question": "Can you change the app type or sign-in flow after creating the app?",
+      "whyItMatters": "If not, a wrong choice means a new app and every customer connecting again.",
+      "howToResolve": "Check the app's Configuration page before any customer connects."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "f1",
+      "claim": "Xero offers OAuth 2.0 to outside developers through its open API and Developer Center, supporting the authorization code flow, PKCE flow (for mobile and desktop apps; SPAs are not currently supported), and Client Credentials.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/overview",
+      "section": "Choose the right authorization flow for your app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f2",
+      "claim": "Anyone can build custom apps with Xero's open API via the Xero Developer Center, and apps that meet Xero's certification requirements can be listed in the Xero App Store.",
+      "url": "https://www.xero.com/us/accounting-software/app-integrations",
+      "section": "Frequently asked questions",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f6",
+      "claim": "Multi-organisation plans: Starter allows 5 connections at no charge, Core 50 for $35 AUD a month, Plus 1,000 for $245 AUD, Advanced 10,000 for $1,445 AUD, and Enterprise has no limit, with the price on application. Prices exclude tax.",
+      "url": "https://developer.xero.com/pricing",
+      "section": "App Plans and Fees",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f8",
+      "claim": "App Certification is required on the Plus, Advanced and Enterprise plans, not on Starter or Core. Advanced and Enterprise also need an initial and annual security assessment. An App Store listing is optional on Plus and Advanced and required on Enterprise.",
+      "url": "https://developer.xero.com/pricing",
+      "section": "What changes between plans",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f10",
+      "claim": "Connections and data are measured for each app. Apps can't share connection counts, even if they are from the same developer.",
+      "url": "https://developer.xero.com/pricing",
+      "section": "How billing works",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f11",
+      "claim": "Single Organisation app plans are each capped at 1 connection: Free (no charge, 5 GB egress, no overage), Maker ($25 AUD/month, 10 GB egress, $2.60 AUD/GB overage), and Builder ($150 AUD/month, 50 GB egress, $2.60 AUD/GB overage), with unlimited ingress. Pricing is tax inclusive for AUD, SGD, and ZAR, and tax exclusive elsewhere.",
+      "url": "https://developer.xero.com/faq/pricing-and-policy-updates",
+      "section": "What are the plans, connection limit, monthly cost and Xero API usage limits for Single Organisation apps?",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f12",
+      "claim": "Every app in the Xero App Store must be Xero-certified by being reviewed against Xero's requirements and certification checkpoints before it can be listed.",
+      "url": "https://www.xero.com/us/accounting-software/app-integrations",
+      "section": "Frequently asked questions",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f13",
+      "claim": "For Multi Organisation apps, the Journals endpoint, Xero Practice Manager (XPM) API, and Bulk Connections require both a security assessment (initial and annual) and use case approval, and are only available starting at the Advanced plan. Single Organisation apps on the Builder plan can use the Journals endpoint but must complete a security review within 30 days.",
+      "url": "https://developer.xero.com/faq/pricing-and-policy-updates",
+      "section": "Which premium features require a security assessment and use case approval?",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f14",
+      "claim": "Satva Solutions says the Practice Manager API needs the Advanced plan, an access form, approval of your use case, and a security assessment repeated every year.",
+      "url": "https://satvasolutions.com/blog/xero-practice-manager-api-integration-guide",
+      "section": "Key Takeaways",
+      "source": "company_guide",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f15",
+      "claim": "Credit card is the only way to pay. For multi-organisation apps, a failed payment is tried up to five times in 30 days, with reminders on days 30 and 60. If it is still unpaid at 68 days, the app moves to Starter.",
+      "url": "https://developer.xero.com/faq/pricing-and-policy-updates",
+      "section": "What happens if a payment fails?",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f16",
+      "claim": "Satva Solutions says that on its project, each response about Practice Manager API access took days to weeks and needed follow-ups. Xero publishes no timeline.",
+      "url": "https://satvasolutions.com/blog/xero-practice-manager-api-integration-guide",
+      "section": "How long does XPM API approval take?",
+      "source": "company_guide",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f17",
+      "claim": "When creating an app, you choose between \"Just my organisation\" (Single Organisation app, connecting to one organisation plus the Demo Company) and \"Multiple organisations\" (connecting to many Xero organisations).",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/overview",
+      "section": "OAuth 2.0",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f18",
+      "claim": "For new apps accessing organisation data, the Client Credentials grant type is only available to single organisation apps. From 1 December 2026, developers can no longer build new Custom Connection apps or buy Custom Connection subscriptions, and existing Custom Connection apps continue working until September 2027.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/overview",
+      "section": "Choose the right authorization flow for your app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f19",
+      "claim": "When you save your app details or generate a client secret, the secret is displayed only once, so it must be saved securely at creation time.",
+      "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/sign-in",
+      "section": "1. Create your OAuth2.0 app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f22",
+      "claim": "Redirect URIs must use https; for testing you can use http://localhost/, but http://127.0.0.1 is not allowed. Additional redirect URIs can be added later on the app's Configuration page.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "Redirect URIs",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f23",
+      "claim": "OAuth permissions are passed as a space-separated list in the scope parameter at authorization time, and apps should request only the minimum scopes needed.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "Scopes",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f27",
+      "claim": "Send users to https://login.xero.com/identity/connect/authorize with parameters response_type=code, client_id, scope (space-separated), redirect_uri, and optional state (recommended to prevent forgery attacks).",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "1. Send a user to authorize your app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f28",
+      "claim": "On authorization, Xero redirects back to redirect_uri with a single-use code (expires 5 minutes after issuance) and state (if provided). If an error occurs or the user denies access, Xero redirects back with an error parameter.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "2. Users are redirected back to you with a code",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f29",
+      "claim": "Xero provides an OpenID Connect Discovery document at https://identity.xero.com/.well-known/openid-configuration.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/overview",
+      "section": "OpenID Connect Discovery",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f30",
+      "claim": "A user may have access to multiple tenants (Xero organisation, Xero HQ practice, or Xero Practice Manager account) and selects which tenants to connect during authorization; the selectable tenant types depend on the requested scopes.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "Xero tenants",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f33",
+      "claim": "Exchange the authorization code via POST https://identity.xero.com/connect/token with header Authorization: \"Basic \" + base64encode(client_id + \":\" + client_secret), Content-Type: application/x-www-form-urlencoded, and body fields grant_type=authorization_code, code, and redirect_uri (matching the authorization request).",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "3. Exchange the code",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f34",
+      "claim": "The token response includes access_token (JWT, expires in 30 minutes), expires_in, token_type (Bearer), id_token (expires in 5 minutes, only returned if OpenID Connect scopes are requested), and refresh_token (expires in 60 days, only returned if the offline_access scope is requested).",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "4. Receive your tokens",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f35",
+      "claim": "Refresh tokens via POST https://identity.xero.com/connect/token with Basic auth (client_id:client_secret), Content-Type: application/x-www-form-urlencoded, grant_type=refresh_token, and refresh_token. Each refresh returns a new access token and refresh token, and both must be saved. If a response is lost or not saved, the previous refresh token remains usable for a 30-minute grace period before expiring.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "Refreshing access and refresh tokens",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f36",
+      "claim": "Revoke a user's refresh token and remove all their connections via POST https://identity.xero.com/connect/revocation with Basic auth (client_id:client_secret) and form body token=<refresh_token>; success returns HTTP 200 with an empty body.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "Revoking tokens",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f37",
+      "claim": "Call GET https://api.xero.com/connections with Authorization: Bearer <access_token> and Content-Type: application/json to list authorized tenants (optionally filtering by ?authEventId=<authentication_event_id> from the decoded access token). To call Xero APIs, send headers Authorization: Bearer <access_token> and xero-tenant-id: <tenantId>. Individual connections can be removed via DELETE https://api.xero.com/connections/{connectionId}.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/auth-flow",
+      "section": "5. Check the tenants you’re authorized to access",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f38",
+      "claim": "Xero API rate limits are: 5 concurrent calls in progress at one time, 60 calls per minute, 1,000 calls per day per org on Starter (5,000 calls per day per org on higher plans), and 10,000 calls per minute app-wide.",
+      "url": "https://developer.xero.com/faq/pricing-and-policy-updates",
+      "section": "Beyond the per day per org rate limits listed are there any other app-level or global rate limits (e.g., concurrent connection limits, or overall app call limits) that developers need to be aware of within each plan?",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "mcp-test",
+      "status": "tested",
+      "claim": "Xero's MCP server at https://mcp.xero.com/mcp advertises client ID metadata documents, but not dynamic registration.",
+      "attempt": "We requested https://mcp.xero.com/.well-known/oauth-authorization-server without signing in.",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "c1",
+      "claim": "You can connect up to 50 organisations without certification: 5 free, then 50 on Core. The 10 customers needed before certification don't fit on Starter, so you have to pay for Core first.",
+      "basedOn": [
+        "f6",
+        "f8",
+        "ten-customers"
+      ],
+      "status": "inferred",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "c2",
+      "claim": "A multi-company AI agent product must register a Multiple organisations app using the OAuth 2.0 authorization code flow, because the Client Credentials grant type is restricted to single-organisation apps.",
+      "basedOn": [
+        "f1",
+        "f17",
+        "f18"
+      ],
+      "status": "inferred",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "egress",
+      "claim": "Data your app reads is limited to 10 GB a month on Core, 50 GB on Plus and 250 GB on Advanced. Extra data costs $2.40 AUD per GB.",
+      "url": "https://developer.xero.com/pricing",
+      "section": "App Plans and Fees",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "manage-plan",
+      "claim": "On the app's Manage plan page you buy Core and apply for Plus, which needs certification. A higher plan takes effect from the next calendar month.",
+      "url": "https://developer.xero.com/faq/pricing-and-policy-updates",
+      "section": "How do I change my plan for my multi organisation app?",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "apply",
+      "claim": "Once you're on the Core plan, you upgrade to Plus and get certified as part of the upgrade. In the developer portal, select the app and open Manage Plan.",
+      "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/building-and-growing-your-app/",
+      "section": "2. Get your integration certified",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "ten-customers",
+      "claim": "Before you can submit an app for certification, you need 10 beta customers. Each must be a real organisation, not a demo company, with API calls made to it in the last 30 days.",
+      "url": "https://devblog.xero.com/update-app-certification-now-requiring-10-beta-customers-f07cff4bd103",
+      "section": "What is a beta customer?",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "signup-prereq",
+      "claim": "Xero's guide to growing an app names Sign Up with Xero and ten active customer connections as examples of what it checks before a review. You may need to give Xero a test account.",
+      "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/building-and-growing-your-app/",
+      "section": "Reviewing your integration",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "signup-optional",
+      "claim": "Xero's certification checkpoints say Sign Up with Xero is encouraged but not a requirement.",
+      "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/",
+      "section": "Using Sign Up with Xero",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "checkpoints",
+      "claim": "Certification checks the connection page, branding, the App Launcher link, scopes, error handling and data accuracy, plus account mapping and taxes where they apply. The app has to show which organisation is connected and let users disconnect it, and it has to use offline_access.",
+      "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/",
+      "section": "Required for all integrations",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "five-uncertified",
+      "claim": "Each Xero organisation can connect at most five uncertified apps. There is no limit on certified apps.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/limits/",
+      "section": "Uncertified app limits",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "no-xero-name",
+      "claim": "A certified app's name can't include the word Xero.",
+      "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/certification-checkpoints/",
+      "section": "Checkpoint 2: Branding and Naming",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "scopes",
+      "claim": "accounting.invoices lets an app view and manage invoices, and accounting.contacts lets it view and manage contacts. Each has a version ending in .read that can only view.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/scopes/",
+      "section": "Accounting API",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "granular",
+      "claim": "Broad scopes such as accounting.transactions are deprecated and work until September 2027. Web and PKCE apps have had the new, narrower scopes since March 2026.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/scopes/",
+      "section": "Accounting API",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "scopes-add",
+      "claim": "New scopes are added to the ones a user already approved when you send them through the flow again. To take one away, you have to revoke the token and start again.",
+      "url": "https://developer.xero.com/documentation/guides/oauth2/scopes/",
+      "section": "Scopes are additive",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "security-time",
+      "claim": "The security assessment typically takes around 5 working days to complete, then 5 to 10 working days for Xero to assess.",
+      "url": "https://developer.xero.com/faq/xero-ecosystem-security-requirements-update",
+      "section": "How long will the assessment take?",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "security-fail",
+      "claim": "If you don't pass the security assessment, Xero sends a report. You have 30 days to send a plan, then 60 days to make the changes, and Xero reviews the app again.",
+      "url": "https://developer.xero.com/faq/xero-ecosystem-security-requirements-update",
+      "section": "How will I know if my app meets these standards?",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "prior-approval",
+      "claim": "Apps that use the practice APIs, and financial services such as banking, payments, lending and insurance, need Xero's approval before they can apply.",
+      "url": "https://developer.xero.com/documentation/xero-app-store/app-partner-guides/building-and-growing-your-app/",
+      "section": "Building and growing your app",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "mcp-docs",
+      "claim": "Xero's developer MCP server is at https://api.xero.com/mcp/v1. You create an app in Xero to use it, and it follows the same connection counts, plans and certification rules. Free plans can only use it with a demo organisation.",
+      "url": "https://developer.xero.com/documentation/guides/remote-mcp/overview/",
+      "section": "Overview",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "notes": [
+    {
+      "page": "set_up",
+      "text": "Xero provides an OpenID Connect Discovery document at https://identity.xero.com/.well-known/openid-configuration.",
+      "evidence": [
+        "f29"
+      ]
+    }
+  ]
+}

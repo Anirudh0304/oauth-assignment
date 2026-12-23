@@ -1,0 +1,551 @@
+{
+  "schemaVersion": 4,
+  "slug": "notion",
+  "app": {
+    "name": "Notion",
+    "website": "https://www.notion.com/",
+    "developerPortal": "https://www.notion.so/my-integrations"
+  },
+  "useCase": {
+    "summary": "An AI agent product that reads and updates Notion pages and databases.",
+    "scopes": [],
+    "changesIf": []
+  },
+  "outcome": "self_serve",
+  "completeness": {
+    "status": "complete",
+    "missing": []
+  },
+  "checkedAt": "2026-12-23",
+  "verdict": {
+    "headline": "Any customer can connect as soon as your Notion app is set up. Only an optional Marketplace listing needs a review.",
+    "difficulty": "easy",
+    "difficultyReason": "Developers can start the OAuth flow as soon as client credentials and redirect URIs are configured.",
+    "handsOn": {
+      "text": "About 1.5 to 3.5 hours: 15 to 30 minutes to create the app and 1 to 3 hours to build and test sign-in with a coding agent.",
+      "basis": "estimated",
+      "evidence": []
+    },
+    "wait": {
+      "official": {
+        "text": "5 to 10 business days for Marketplace listing review",
+        "evidence": [
+          "f4"
+        ]
+      },
+      "reported": {
+        "text": "We didn't find an answer to this.",
+        "unknown": true,
+        "evidence": []
+      }
+    },
+    "biggestBlocker": {
+      "text": "An integration's installation scope and development workspace are chosen at creation and cannot be changed later.",
+      "evidence": [
+        "f6"
+      ]
+    },
+    "startToday": "Go to Developer connections in the Developer portal, select New connection, set Authentication method to OAuth, specify redirect URIs, and choose the installation scope.",
+    "evidence": [
+      "f2",
+      "f3",
+      "f7"
+    ]
+  },
+  "alternatives": [
+    {
+      "kind": "composio_managed",
+      "available": "yes",
+      "text": "Composio has a managed OAuth app for Notion, so you can start without registering your own.",
+      "evidence": [
+        "f16"
+      ]
+    },
+    {
+      "kind": "mcp",
+      "available": "yes",
+      "text": "Notion has an MCP server at `https://mcp.notion.com/mcp`. It supports automatic registration, so an agent can connect without you registering an app first.",
+      "registration": {
+        "clientIdDocument": "yes",
+        "dynamic": "yes"
+      },
+      "evidence": [
+        "mcp-test"
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "level": "me",
+      "possible": "yes",
+      "needs": "An OAuth connection with client credentials and a redirect URI.",
+      "limits": [],
+      "evidence": [
+        "f2"
+      ]
+    },
+    {
+      "level": "first_customers",
+      "possible": "yes",
+      "needs": "The same connection, installable in any workspace.",
+      "limits": [
+        "Each user in a workspace must authorize individually"
+      ],
+      "evidence": [
+        "f10",
+        "f2"
+      ]
+    },
+    {
+      "level": "anyone",
+      "possible": "yes",
+      "needs": "Nothing more. A Marketplace listing is optional.",
+      "limits": [],
+      "evidence": [
+        "f3"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "question": "Which workspaces should be able to install your app?",
+      "recommend": "Any workspace",
+      "why": "Any customer can then connect, and you can list the app on the Marketplace later if you want to.",
+      "otherwise": "Only the workspaces you select can install it. You can't change this later, so opening it to everyone means creating a new connection.",
+      "reversible": "no",
+      "evidence": [
+        "f3",
+        "f6"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "create-connection",
+      "phase": "create",
+      "title": "Create the OAuth connection",
+      "owner": "human",
+      "instruction": "In the Developer portal, open Developer connections and select New connection. Change the authentication method from API token to OAuth, set Installable in to Any workspace, and add your redirect URIs. After creating it, turn off the capabilities your app does not need on the Configuration tab.",
+      "doneWhen": "The connection exists, and its client ID and secret are in your secret store.",
+      "needs": [],
+      "evidence": [
+        "capabilities-tab",
+        "f6",
+        "f7",
+        "test-create",
+        "test-localhost"
+      ],
+      "humanReason": "You sign in, accept Notion's Developer Terms and make choices that can't be changed later.",
+      "details": "- The workspace you are in becomes the development workspace. Neither it nor the installation scope can be changed later, so switch to the right workspace first.\n- After typing a redirect URI, select it from the list below the field to add it. For local testing, `http://localhost` works.\n- A new connection can read, update and insert content, and read users' email addresses. Each change you make saves by itself, so wait for \"Connection updated\" before the next one.\n- Afterwards, Installable in shows \"Public\". That doesn't mean it is listed on the Marketplace.\n- Copy the client ID and client secret from the Configuration tab into your secret store."
+    },
+    {
+      "id": "authorize-users",
+      "phase": "connect",
+      "title": "Start Authorization Flow",
+      "owner": "agent",
+      "instruction": "Direct users to https://api.notion.com/v1/oauth/authorize with required parameters.",
+      "doneWhen": "Users can review capabilities and authorize the app.",
+      "needs": [
+        "create-connection"
+      ],
+      "evidence": [
+        "f9",
+        "f10",
+        "test-signin"
+      ],
+      "details": "```\nGET https://api.notion.com/v1/oauth/authorize?client_id=YOUR_CLIENT_ID&redirect_uri=YOUR_REDIRECT_URI&response_type=code&owner=user\n```"
+    },
+    {
+      "id": "exchange-tokens",
+      "phase": "connect",
+      "title": "Exchange the code and refresh tokens",
+      "owner": "agent",
+      "instruction": "Exchange the authorization code for tokens, store both, and refresh the access token when needed.",
+      "doneWhen": "Both tokens are stored, and a refresh returns new ones.",
+      "needs": [
+        "authorize-users"
+      ],
+      "evidence": [
+        "f11",
+        "redirect-uri-rule",
+        "refresh",
+        "test-signin",
+        "test-old-token"
+      ],
+      "details": "```\nPOST https://api.notion.com/v1/oauth/token\nAuthorization: Basic base64(client_id:client_secret)\nContent-Type: application/json\n\n{\n  \"grant_type\": \"authorization_code\",\n  \"code\": \"YOUR_CODE\",\n  \"redirect_uri\": \"YOUR_REDIRECT_URI\"\n}\n```\n\nLeave out `redirect_uri` if it was not in the authorization URL and the connection has only one.\n\nTo refresh:\n\n```\nPOST https://api.notion.com/v1/oauth/token\nAuthorization: Basic base64(client_id:client_secret)\nContent-Type: application/json\n\n{\n  \"grant_type\": \"refresh_token\",\n  \"refresh_token\": \"YOUR_REFRESH_TOKEN\"\n}\n```\n\nThis returns a new access token and a new refresh token, so save both. The old access token stops working straight away, so never refresh the same connection twice at once."
+    }
+  ],
+  "approval": {
+    "requiredFor": "nothing",
+    "requirements": [
+      {
+        "text": "Notion reviews the listing for brand or trademark issues, quality, and its baseline connection criteria.",
+        "evidence": [
+          "f3"
+        ]
+      },
+      {
+        "text": "The connection must also pass a Notion security review. This applies only if you list it.",
+        "evidence": [
+          "security-review"
+        ]
+      }
+    ],
+    "reviewTime": {
+      "official": {
+        "text": "5 to 10 business days via email",
+        "evidence": [
+          "f4"
+        ]
+      },
+      "reported": {
+        "text": "We didn't find an answer to this.",
+        "unknown": true,
+        "evidence": []
+      }
+    },
+    "ifRejected": {
+      "text": "Notion sends an email explaining why. Make the changes and resubmit.",
+      "evidence": [
+        "f5"
+      ]
+    }
+  },
+  "blockers": [
+    {
+      "symptom": "Cannot modify installation scope or development workspace",
+      "cause": "These settings are chosen at creation and cannot be changed later.",
+      "fix": "Create a new connection with the desired settings.",
+      "evidence": [
+        "f6"
+      ]
+    }
+  ],
+  "contact": {
+    "where": "",
+    "when": "",
+    "draft": ""
+  },
+  "unknowns": [
+    {
+      "question": "How long do developers actually report reviews taking?",
+      "whyItMatters": "Official estimates can differ from real-world experiences.",
+      "howToResolve": "Check community forums and developer reports."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "f2",
+      "claim": "Developers can start the OAuth authorization flow as soon as client credentials and redirect URIs are configured, without needing Marketplace submission or review.",
+      "url": "https://developers.notion.com/guides/authorization/overview.md",
+      "section": "OAuth integration authorization overview",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f3",
+      "claim": "Listing a public connection on the Marketplace is optional. Notion's team reviews every listing, and may reject one over brand or trademark issues, quality, or not meeting the baseline connection criteria.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing.md",
+      "section": "Frequently asked questions",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f4",
+      "claim": "Notion states that developers can expect to hear back regarding a submitted Marketplace listing review within 5 to 10 business days via email.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing.md",
+      "section": "Frequently asked questions",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f5",
+      "claim": "If a listing is not approved, Notion sends an email explaining why, and you can make changes and resubmit.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing.md",
+      "section": "Frequently asked questions",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f6",
+      "claim": "A connection's installation scope and its development workspace are set when it is created and can't be changed later. If you limit it to selected workspaces, you need a new connection to list it on the Marketplace.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview.md",
+      "section": "Installation scope",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f7",
+      "claim": "To create a public integration, open Developer connections, select New connection, choose OAuth, add redirect URIs, and set Installable in to Any workspace.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview.md",
+      "section": "Create a public integration",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f9",
+      "claim": "Users are directed to https://api.notion.com/v1/oauth/authorize with required parameters client_id, redirect_uri, response_type=code, owner=user, and an optional state parameter.",
+      "url": "https://developers.notion.com/guides/authorization/overview.md",
+      "section": "Step 1 - Navigate the user to the connection’s authorization URL",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f10",
+      "claim": "During authorization, users review requested capabilities and select specific pages to share using a page picker or duplicate an optional template. Each user in a workspace must authorize the OAuth integration individually.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview.md",
+      "section": "How users authorize a public integration",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f11",
+      "claim": "Authorization codes are exchanged via POST to https://api.notion.com/v1/oauth/token using HTTP Basic Authentication with client_id and client_secret, passing grant_type=authorization_code, code, and redirect_uri. Token refresh uses grant_type=refresh_token and refresh_token.",
+      "url": "https://developers.notion.com/guides/authorization/overview.md",
+      "section": "Step 3 - Send the `code` in a `POST` request to the Notion API",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f16",
+      "claim": "Composio-managed OAuth is available for Notion.",
+      "url": "https://docs.composio.dev/toolkits/notion",
+      "section": "Authentication Details",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "mcp-test",
+      "status": "tested",
+      "claim": "Notion's MCP server at https://mcp.notion.com/mcp advertises both automatic registration methods: client ID metadata documents and the older dynamic registration.",
+      "attempt": "We requested https://mcp.notion.com/.well-known/oauth-authorization-server without signing in.",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f8",
+      "claim": "Capabilities determine which operations a connection or token can perform, such as reading pages, updating databases, or adding comments.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/overview.md",
+      "section": "Capabilities",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f12",
+      "claim": "Notion REST API calls require an Authorization header formatted as Bearer {access_token}, along with a Notion-Version header such as 2026-12-01 and Content-Type set to application/json.",
+      "url": "https://developers.notion.com/guides/authorization/overview.md",
+      "section": "Making API requests with an internal connection",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "f13",
+      "claim": "If a user cancels or denies access during authorization, Notion redirects to the redirect_uri with an error query parameter such as error=access_denied.",
+      "url": "https://developers.notion.com/guides/authorization/overview.md",
+      "section": "Prompt for a standard connection with no template option (Default)",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "capabilities-tab",
+      "claim": "You choose the capabilities your app needs on the Configuration tab, and copy the OAuth client ID and client secret from the same tab.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview.md",
+      "section": "Create a public integration",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "redirect-uri-rule",
+      "claim": "In the token request, redirect_uri is required if it was in the authorization URL, or if the connection has more than one redirect URI. Otherwise it is not allowed.",
+      "url": "https://developers.notion.com/guides/authorization/overview.md",
+      "section": "Step 3 - Send the code in a POST request to the Notion API",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "refresh",
+      "claim": "A refresh request goes to the same token address with Basic authentication, grant_type refresh_token and the refresh token. It returns a new access token and a new refresh token.",
+      "url": "https://developers.notion.com/guides/authorization/overview.md",
+      "section": "Step 6 - Refreshing an access token",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "security-review",
+      "claim": "Public connections must pass a Notion security review before being listed on the Marketplace. You can create and use one without listing it.",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview.md",
+      "section": "Create a public integration",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "test-create",
+      "status": "tested",
+      "claim": "A new OAuth connection starts with permission to read, update and insert content and to read users' email addresses. Creating it accepts Notion's Developer Terms, and the form starts on API token, not OAuth.",
+      "attempt": "Created a connection for any workspace in the Developer portal with a real account, then turned off everything except reading content. Each change saved by itself.",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "test-localhost",
+      "status": "tested",
+      "claim": "An http://localhost redirect address works for testing, although the portal says redirect addresses are HTTPS.",
+      "attempt": "Added http://localhost:4331/callback to a real connection and approved access. Notion sent the browser back to it with a code.",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "test-signin",
+      "status": "tested",
+      "claim": "Sign-in, an API request and a token refresh all work as described.",
+      "attempt": "Approved access with the account that owns the connection. Exchanged the code, called /v1/users/me and refreshed the token. Each returned status 200. We did not try a second workspace.",
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "test-old-token",
+      "status": "tested",
+      "claim": "A refresh stops the old access token straight away.",
+      "attempt": "Called /v1/users/me with the old access token just after a refresh. It returned status 401, and the new token returned 200.",
+      "checkedAt": "2026-12-23"
+    }
+  ],
+  "notes": [
+    {
+      "page": "set_up",
+      "text": "Capabilities determine which operations a connection or token can perform, such as reading pages, updating databases, or adding comments.",
+      "evidence": [
+        "f8"
+      ]
+    },
+    {
+      "page": "set_up",
+      "text": "Notion REST API calls require an Authorization header formatted as Bearer {access_token}, along with a Notion-Version header such as 2026-12-01 and Content-Type set to application/json.",
+      "evidence": [
+        "f12"
+      ]
+    },
+    {
+      "page": "set_up",
+      "text": "If a user cancels or denies access during authorization, Notion redirects to the redirect_uri with an error query parameter such as error=access_denied.",
+      "evidence": [
+        "f13"
+      ]
+    }
+  ]
+}

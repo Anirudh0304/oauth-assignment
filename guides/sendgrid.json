@@ -1,0 +1,737 @@
+{
+  "schemaVersion": 4,
+  "slug": "sendgrid",
+  "app": {
+    "name": "SendGrid",
+    "website": "https://sendgrid.com/",
+    "developerPortal": "https://app.sendgrid.com/"
+  },
+  "useCase": {
+    "summary": "An AI agent, sold to many companies, that sends email from their SendGrid accounts.",
+    "scopes": [
+      "mail.send"
+    ],
+    "changesIf": [
+      {
+        "text": "If you send email from your own SendGrid account for customers, you don't need their keys. You can separate customers with subusers.",
+        "evidence": [
+          "subusers"
+        ]
+      },
+      {
+        "text": "If you want to create SendGrid accounts for customers, you need a reseller partnership with Twilio.",
+        "evidence": [
+          "reseller"
+        ]
+      }
+    ]
+  },
+  "outcome": "no_oauth",
+  "completeness": {
+    "status": "complete",
+    "missing": []
+  },
+  "checkedAt": "2026-12-23",
+  "verdict": {
+    "headline": "Customers connect SendGrid by giving you an API key. We found no OAuth sign-in, so there's no app to register or get approved.",
+    "difficulty": "easy",
+    "difficultyReason": "There is no review. The work is asking for a key safely and helping customers create one with only the access you need.",
+    "handsOn": {
+      "text": "About half a day to a day: 30 minutes for your own account and key, and the rest to build and test a safe page for customer keys with a coding agent.",
+      "basis": "estimated",
+      "evidence": []
+    },
+    "wait": {
+      "official": {
+        "text": "There is no app review. If Twilio's compliance team has to check a SendGrid account, it should be unlocked within 72 hours.",
+        "evidence": [
+          "c1",
+          "compliance"
+        ]
+      },
+      "reported": {
+        "text": "We found no reports.",
+        "unknown": true,
+        "evidence": []
+      }
+    },
+    "biggestBlocker": {
+      "text": "Each customer has to create a key by hand, and SendGrid shows it only once. If they choose Full Access, you hold far more access than you need.",
+      "evidence": [
+        "key-limits",
+        "create-key"
+      ]
+    },
+    "startToday": "Create your own SendGrid account and verify a sender. You can't send a test email without one.",
+    "evidence": [
+      "c1",
+      "single"
+    ]
+  },
+  "alternatives": [
+    {
+      "kind": "api_key",
+      "available": "yes",
+      "text": "This is the way to connect. Ask each customer for a key that can only send email.",
+      "evidence": [
+        "keys-only",
+        "create-key"
+      ]
+    },
+    {
+      "kind": "other",
+      "available": "yes",
+      "text": "Send from your own SendGrid account and give each customer a subuser. Customers don't need a SendGrid account, but you need a Pro, Premier or Advanced Marketing Campaigns plan, and support has to approve more than 15 subusers.",
+      "evidence": [
+        "subusers"
+      ]
+    },
+    {
+      "kind": "mcp",
+      "available": "no",
+      "text": "Twilio's MCP server only searches its documentation. It can help your coding agent, but it can't send email or connect a customer's account.",
+      "registration": {
+        "clientIdDocument": "unknown",
+        "dynamic": "unknown"
+      },
+      "evidence": [
+        "mcp"
+      ]
+    },
+    {
+      "kind": "composio_managed",
+      "available": "no",
+      "text": "Composio supports SendGrid, but it also uses an API key, so each customer still has to create one.",
+      "evidence": [
+        "composio"
+      ]
+    }
+  ],
+  "readiness": [
+    {
+      "level": "me",
+      "possible": "yes",
+      "needs": "A SendGrid account, a verified sender and an API key.",
+      "limits": [
+        "The free trial lasts 60 days. After that, you need a paid plan to send."
+      ],
+      "evidence": [
+        "single",
+        "first-key",
+        "trial"
+      ]
+    },
+    {
+      "level": "first_customers",
+      "possible": "yes",
+      "needs": "An API key from each customer. Nothing to register with Twilio.",
+      "limits": [
+        "Each customer needs their own verified sender or domain, and a paid plan once their 60-day trial ends."
+      ],
+      "evidence": [
+        "c1",
+        "identity",
+        "trial"
+      ]
+    },
+    {
+      "level": "anyone",
+      "possible": "yes",
+      "needs": "The same. We found no limit on how many customers can connect.",
+      "limits": [
+        "An account can have 100 keys, so a customer who uses many tools could run out."
+      ],
+      "evidence": [
+        "c1",
+        "key-limits"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "question": "Customers' accounts or your own?",
+      "recommend": "Customers' own accounts, with a key from each.",
+      "why": "They send from their own verified address or domain, and can end your access at any time by deleting the key.",
+      "otherwise": "Use your own account with a subuser for each customer. `on-behalf-of` doesn't work for sending email, so give each subuser its own key and an authenticated domain.",
+      "reversible": "yes",
+      "evidence": [
+        "c1",
+        "delete-key",
+        "identity",
+        "subusers",
+        "behalf"
+      ]
+    },
+    {
+      "question": "Which access should you ask for?",
+      "recommend": "Custom Access, with only Mail Send turned on.",
+      "why": "If the key leaks, it can only be used to send email, and not to change the account.",
+      "otherwise": "If you also manage templates or contacts, list each extra permission in your instructions. Don't ask for Full Access.",
+      "reversible": "yes",
+      "evidence": [
+        "create-key",
+        "mail-send"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "own-key",
+      "phase": "create",
+      "title": "Create your account and first key",
+      "owner": "human",
+      "instruction": "Sign up for SendGrid and turn on two-factor authentication. Go to Settings, then API Keys, and create a key with Custom Access and only Mail Send turned on.",
+      "doneWhen": "The key is in your secret store.",
+      "needs": [],
+      "evidence": [
+        "first-key",
+        "create-key",
+        "key-limits",
+        "two-factor",
+        "trial"
+      ],
+      "humanReason": "You create an account and save a secret.",
+      "details": "- SendGrid shows the key once. If you lose it, delete it and create another.\n- The first key has to be made in the SendGrid app, not through the API.\n- The free trial lasts 60 days and can't be restarted, so sign up when you're ready to test."
+    },
+    {
+      "id": "verify-sender",
+      "phase": "create",
+      "title": "Verify a sender",
+      "owner": "human",
+      "instruction": "Go to Settings, then Sender Authentication, and click Verify a Single Sender. Fill in the form and click the link in the email.",
+      "doneWhen": "SendGrid shows the address as verified.",
+      "needs": [
+        "own-key"
+      ],
+      "evidence": [
+        "single",
+        "verify-how",
+        "identity"
+      ],
+      "humanReason": "You confirm an email address and give your business address.",
+      "details": "- This is enough for testing.\n- Before real use, authenticate your domain. You need access to its DNS records."
+    },
+    {
+      "id": "test-email",
+      "phase": "connect",
+      "title": "Send a test email",
+      "owner": "agent",
+      "instruction": "Send one email to yourself with the key from an environment variable.",
+      "doneWhen": "The API returns `202 Accepted` and the email arrives.",
+      "needs": [
+        "own-key",
+        "verify-sender"
+      ],
+      "evidence": [
+        "test-send",
+        "keys-only",
+        "limits"
+      ],
+      "details": "```bash\ncurl -i -X POST https://api.sendgrid.com/v3/mail/send \\\n  -H \"Authorization: Bearer $SENDGRID_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"personalizations\": [{\"to\": [{\"email\": \"<YOUR_EMAIL>\"}]}],\n    \"from\": {\"email\": \"<VERIFIED_SENDER>\"},\n    \"subject\": \"Test\",\n    \"content\": [{\"type\": \"text/plain\", \"value\": \"It works\"}]\n  }'\n```\n\n- A 202 means SendGrid accepted the email, so check that it arrived too.\n- After a 429, wait until the time in `X-RateLimit-Reset`."
+    },
+    {
+      "id": "key-page",
+      "phase": "connect",
+      "title": "Build the page where customers add their key",
+      "owner": "agent",
+      "instruction": "Take the key in a password field over HTTPS, along with the address they send from. Check the key's permissions and store it encrypted. Never log it, send it to the model or show it again.",
+      "doneWhen": "Your own key connects and sends a test email. A wrong key gets a clear message.",
+      "needs": [
+        "test-email"
+      ],
+      "evidence": [
+        "scopes",
+        "mail-send",
+        "delete-key",
+        "identity"
+      ],
+      "details": "Check what a key can do before you save it:\n\n```bash\ncurl https://api.sendgrid.com/v3/scopes \\\n  -H \"Authorization: Bearer $CUSTOMER_KEY\"\n```\n\n- Continue only if the list contains `mail.send`. That doesn't prove their sender is verified, so offer a test email too.\n- If it contains much more, ask the customer for a narrower key.\n- EU regional subusers need `https://api.eu.sendgrid.com`, so let customers choose their region.\n- When a customer disconnects, delete your copy and tell them to delete the key in SendGrid."
+    },
+    {
+      "id": "instructions",
+      "phase": "first_customers",
+      "title": "Write instructions for customers",
+      "owner": "agent_prepares",
+      "instruction": "Your agent drafts a short page that shows how to create a key with only Mail Send turned on. You follow it once in SendGrid before you send it.",
+      "doneWhen": "Someone outside your team connects their account using only your page.",
+      "needs": [
+        "key-page"
+      ],
+      "evidence": [
+        "create-key",
+        "identity",
+        "key-limits",
+        "rotate",
+        "default-full"
+      ],
+      "humanReason": "You check the steps in a real SendGrid account.",
+      "details": "Cover these points:\n\n1. Go to Settings, then API Keys, and click Create API Key.\n2. Choose Custom Access and turn on only Mail Send.\n3. Copy the key straight away, because SendGrid shows it once.\n4. Authenticate your domain before sending real email.\n5. Replace the key at least once a quarter. Add the new one here before you delete the old one.\n\nIf a customer creates the key through the API, they must list the scopes. Without them, the key gets full access."
+    }
+  ],
+  "approval": {
+    "requiredFor": "nothing",
+    "requirements": [],
+    "reviewTime": {
+      "official": {
+        "text": "We found no review.",
+        "unknown": true,
+        "evidence": []
+      },
+      "reported": {
+        "text": "We found no reports.",
+        "unknown": true,
+        "evidence": []
+      }
+    },
+    "ifRejected": {
+      "text": "We found no review.",
+      "unknown": true,
+      "evidence": []
+    }
+  },
+  "blockers": [
+    {
+      "symptom": "The email is refused, though the key is right.",
+      "cause": "The `from` address may not be a verified sender, which Twilio requires.",
+      "fix": "Verify the address, or authenticate its domain.",
+      "evidence": [
+        "identity",
+        "single"
+      ]
+    },
+    {
+      "symptom": "A customer lost their key.",
+      "cause": "SendGrid shows it once and can't recover it.",
+      "fix": "Ask them to delete it and create another.",
+      "evidence": [
+        "key-limits",
+        "delete-key"
+      ]
+    },
+    {
+      "symptom": "A connection that worked stops working.",
+      "cause": "The customer may have deleted or replaced the key, or their 60-day trial may have ended.",
+      "fix": "Show that the connection is broken. Ask them to check their plan first, then for a new key.",
+      "evidence": [
+        "delete-key",
+        "rotate",
+        "trial"
+      ]
+    },
+    {
+      "symptom": "A new account can't send yet.",
+      "cause": "Twilio's compliance team may be checking it.",
+      "fix": "Finish every verification step. It should be unlocked within 72 hours of the last one.",
+      "evidence": [
+        "compliance"
+      ]
+    },
+    {
+      "symptom": "`on-behalf-of` doesn't work when you send email.",
+      "cause": "SendGrid doesn't support that header for sending.",
+      "fix": "Use a key that belongs to the subuser.",
+      "evidence": [
+        "behalf"
+      ]
+    }
+  ],
+  "contact": {
+    "where": "https://support.sendgrid.com",
+    "when": "If you want to be sure OAuth isn't offered to partners.",
+    "draft": "Hi Twilio SendGrid team,\n\nWe're building <APP_NAME>, an AI agent that sends email from our customers' SendGrid accounts. We plan to ask each customer for an API key that only has Mail Send access.\n\n1. Do you offer OAuth, or another way for customers to approve our app, to partners?\n2. Do your terms allow customers to share a restricted key with us?\n\nThank you"
+  },
+  "unknowns": [
+    {
+      "question": "Does Twilio offer OAuth for SendGrid privately, to partners?",
+      "whyItMatters": "Customers would not have to create and paste keys.",
+      "howToResolve": "Ask SendGrid support. The public documentation only describes API keys."
+    },
+    {
+      "question": "Do SendGrid's terms allow customers to give you a key?",
+      "whyItMatters": "Your whole connection depends on it.",
+      "howToResolve": "Ask SendGrid support, or have someone read Twilio's terms."
+    }
+  ],
+  "notes": [
+    {
+      "page": "approval",
+      "text": "SendGrid takes support tickets at https://support.sendgrid.com.",
+      "evidence": [
+        "support"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "id": "keys-only",
+      "claim": "SendGrid's API uses API keys, sent as a Bearer token. Some services also accept the key as a Basic authentication password. It doesn't accept your account password.",
+      "url": "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/authentication",
+      "section": "API key",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "twilio-oauth",
+      "claim": "Twilio's own account-level OAuth apps don't support the Authorization Code grant, which is the one that lets a customer approve an outside app. The page doesn't mention SendGrid.",
+      "url": "https://www.twilio.com/docs/iam/oauth-apps/account-oauth-apps",
+      "section": "Account-level OAuth apps",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "first-key",
+      "claim": "You have to create your first API key in the SendGrid app. After that, a key with permission to manage keys can create more.",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/api-keys/create-api-keys",
+      "section": "API Overview",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "create-key",
+      "claim": "To create a key, go to Settings, then API Keys, and click Create API Key. Custom Access lets you choose which parts of the account it can use, such as Mail Send.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys",
+      "section": "Create an API key",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "key-limits",
+      "claim": "SendGrid shows a key only once and can't recover it. An account can have 100 keys.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys",
+      "section": "API Keys",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "default-full",
+      "claim": "A key created through the API without a list of scopes gets full access.",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/api-keys/create-api-keys",
+      "section": "Operation overview",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "delete-key",
+      "claim": "You can delete a key at any time. SendGrid rejects any request made with it afterwards.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys",
+      "section": "Delete your API key",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "rotate",
+      "claim": "Twilio recommends changing keys at least once a quarter, and replacing a key at once if it was ever public.",
+      "url": "https://www.twilio.com/docs/sendgrid/concepts/security/secure-account",
+      "section": "Rotate API keys",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "two-factor",
+      "claim": "SendGrid requires two-factor authentication for all users.",
+      "url": "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/authentication",
+      "section": "Two-factor authentication",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "single",
+      "claim": "An account that isn't paid must verify a single sender before it can send email.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/verifying-your-account",
+      "section": "Unlock your Free Account",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "trial",
+      "claim": "New accounts get one free trial of 60 days. After that, you need a paid plan to keep sending email.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/upgrading-your-plan",
+      "section": "Free trial",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "identity",
+      "claim": "A verified single sender is for testing only. For real use, authenticate your domain, which needs access to its DNS records.",
+      "url": "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/sender-identity",
+      "section": "Sender Identity",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "verify-how",
+      "claim": "To verify a sender, go to Settings, then Sender Authentication, click Verify a Single Sender, fill in the form, and click the link SendGrid emails you.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/sending-email/sender-verification",
+      "section": "Verify a sender",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "compliance",
+      "claim": "Sometimes Twilio's compliance team has to check an account before it can send. It should then be unlocked within 72 hours of the last verification step.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/verifying-your-account",
+      "section": "Upgrading your Account",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "test-send",
+      "claim": "You can test a key by sending an email with POST https://api.sendgrid.com/v3/mail/send. A working request returns 202 Accepted.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/api-keys",
+      "section": "Test your API key",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "scopes",
+      "claim": "GET https://api.sendgrid.com/v3/scopes returns the permissions of the key you use to call it. EU regional subusers use https://api.eu.sendgrid.com.",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/api-key-permissions/retrieve-a-list-of-scopes-for-which-this-user-has-access",
+      "section": "Operation overview",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "mail-send",
+      "claim": "The permission for sending email is called mail.send.",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/api-key-permissions",
+      "section": "API Key permissions",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "limits",
+      "claim": "Each endpoint has its own rate limit. Responses show what is left in X-RateLimit-Remaining and when it resets in X-RateLimit-Reset, and SendGrid answers 429 when you go over.",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/rate-limits",
+      "section": "Rate limit response headers",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "subusers",
+      "claim": "Subusers split one paid account into parts with their own permissions and credit limits. Pro, Premier and Advanced Marketing Campaigns plans allow up to 15, and you can ask support for more.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/subusers",
+      "section": "Subusers",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "behalf",
+      "claim": "The on-behalf-of header lets a parent account act for a subuser, but it doesn't work for sending email.",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/how-to-use-the-sendgrid-v3-api/on-behalf-of",
+      "section": "On Behalf Of",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "reseller",
+      "claim": "Creating and managing separate customer accounts is only for companies with a formal reseller partnership.",
+      "url": "https://www.twilio.com/docs/sendgrid/api-reference/account-provisioning-api",
+      "section": "Account Provisioning API",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "mcp",
+      "claim": "Twilio's MCP server only searches its documentation, including SendGrid's. It doesn't connect to an account or make API calls.",
+      "url": "https://www.twilio.com/docs/ai/mcp",
+      "section": "Twilio Docs MCP server",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "composio",
+      "claim": "Composio connects to SendGrid with an API key.",
+      "url": "https://docs.composio.dev/toolkits/sendgrid",
+      "section": "Authentication Details",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "c1",
+      "status": "inferred",
+      "claim": "We found no way for a customer to approve an outside app through OAuth. Each customer gives you an API key from their own SendGrid account, so there is no app to register or get approved.",
+      "basedOn": [
+        "keys-only",
+        "twilio-oauth",
+        "create-key"
+      ],
+      "checkedAt": "2026-12-23"
+    },
+    {
+      "id": "support",
+      "claim": "SendGrid takes support tickets at https://support.sendgrid.com.",
+      "url": "https://www.twilio.com/docs/sendgrid/ui/account-and-settings/subusers",
+      "section": "Subusers",
+      "source": "official",
+      "status": "sourced",
+      "check": {
+        "link": "ok",
+        "relevant": "yes",
+        "supports": "yes",
+        "by": "agent"
+      },
+      "checkedAt": "2026-12-23"
+    }
+  ]
+}

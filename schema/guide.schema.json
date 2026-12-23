@@ -1,0 +1,783 @@
+{
+  "$id": "guide.schema.json",
+  "title": "OAuth app setup guide",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "slug",
+    "app",
+    "useCase",
+    "outcome",
+    "completeness",
+    "checkedAt",
+    "verdict",
+    "alternatives",
+    "readiness",
+    "decisions",
+    "steps",
+    "approval",
+    "blockers",
+    "contact",
+    "unknowns",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 4
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "website",
+        "developerPortal"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "website": {
+          "description": "null if no official site was found. Never guess.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "developerPortal": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "useCase": {
+      "description": "What the guide assumes the developer is building. The verdict only holds for this.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "summary",
+        "scopes",
+        "changesIf"
+      ],
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "changesIf": {
+          "description": "Differences in use case that would change the verdict.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "self_serve",
+        "review_required",
+        "partner_only",
+        "no_oauth",
+        "unresolved"
+      ]
+    },
+    "completeness": {
+      "description": "partial means facts were removed because they failed a check.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "missing"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "complete",
+            "partial"
+          ]
+        },
+        "missing": {
+          "description": "What was removed, in plain words.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "checkedAt": {
+      "$ref": "#/$defs/date"
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headline",
+        "difficulty",
+        "difficultyReason",
+        "handsOn",
+        "wait",
+        "biggestBlocker",
+        "startToday",
+        "evidence"
+      ],
+      "properties": {
+        "headline": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "difficulty": {
+          "enum": [
+            "easy",
+            "moderate",
+            "hard",
+            "closed",
+            "unknown"
+          ]
+        },
+        "difficultyReason": {
+          "type": "string"
+        },
+        "handsOn": {
+          "$ref": "#/$defs/duration"
+        },
+        "wait": {
+          "$ref": "#/$defs/waitTime"
+        },
+        "biggestBlocker": {
+          "$ref": "#/$defs/claim"
+        },
+        "startToday": {
+          "description": "The slow thing to begin first.",
+          "type": "string"
+        },
+        "evidence": {
+          "description": "Backs the outcome, headline, difficulty and startToday.",
+          "$ref": "#/$defs/evidenceIds"
+        }
+      }
+    },
+    "alternatives": {
+      "description": "Ways to avoid or postpone registering an OAuth app.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "available",
+          "text",
+          "evidence"
+        ],
+        "properties": {
+          "unknown": {
+            "$ref": "#/$defs/unknown"
+          },
+          "kind": {
+            "enum": [
+              "composio_managed",
+              "mcp",
+              "api_key",
+              "other"
+            ]
+          },
+          "available": {
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "registration": {
+            "description": "Which automatic registration methods the MCP server advertises. Required for mcp.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "clientIdDocument",
+              "dynamic"
+            ],
+            "properties": {
+              "clientIdDocument": {
+                "description": "client_id_metadata_document_supported. The current method.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              },
+              "dynamic": {
+                "description": "registration_endpoint. Deprecated, but still in use.",
+                "enum": [
+                  "yes",
+                  "no",
+                  "unknown"
+                ]
+              }
+            }
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidenceIds"
+          }
+        },
+        "if": {
+          "properties": {
+            "kind": {
+              "const": "mcp"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "registration"
+          ]
+        }
+      }
+    },
+    "readiness": {
+      "description": "Exactly one entry per level.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "level",
+          "possible",
+          "needs",
+          "limits",
+          "evidence"
+        ],
+        "properties": {
+          "unknown": {
+            "$ref": "#/$defs/unknown"
+          },
+          "level": {
+            "enum": [
+              "me",
+              "first_customers",
+              "anyone"
+            ]
+          },
+          "possible": {
+            "enum": [
+              "yes",
+              "after_review",
+              "no",
+              "unknown"
+            ]
+          },
+          "needs": {
+            "type": "string"
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidenceIds"
+          }
+        }
+      }
+    },
+    "decisions": {
+      "description": "Choices to make before creating the app.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "recommend",
+          "why",
+          "otherwise",
+          "reversible",
+          "evidence"
+        ],
+        "properties": {
+          "unknown": {
+            "$ref": "#/$defs/unknown"
+          },
+          "question": {
+            "type": "string"
+          },
+          "recommend": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "otherwise": {
+            "description": "What to do differently in the steps if the developer chooses the other option. The steps assume the recommendation.",
+            "type": "string"
+          },
+          "reversible": {
+            "enum": [
+              "yes",
+              "no",
+              "unknown"
+            ]
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidenceIds"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "phase",
+          "title",
+          "owner",
+          "instruction",
+          "doneWhen",
+          "needs",
+          "evidence"
+        ],
+        "properties": {
+          "unknown": {
+            "$ref": "#/$defs/unknown"
+          },
+          "id": {
+            "type": "string"
+          },
+          "phase": {
+            "enum": [
+              "create",
+              "connect",
+              "first_customers",
+              "approval"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "owner": {
+            "enum": [
+              "agent",
+              "agent_prepares",
+              "human"
+            ]
+          },
+          "humanReason": {
+            "description": "Why a person has to do or finish this. Required unless owner is agent.",
+            "type": "string"
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "details": {
+            "description": "Build instructions in Markdown: requests, sample config, token handling, limits. Free text, but every fact in it needs evidence on the step.",
+            "type": "string"
+          },
+          "doneWhen": {
+            "description": "Something the developer can observe.",
+            "type": "string"
+          },
+          "needs": {
+            "description": "Step ids that must finish first.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidenceIds"
+          }
+        },
+        "if": {
+          "properties": {
+            "owner": {
+              "enum": [
+                "agent_prepares",
+                "human"
+              ]
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "humanReason"
+          ]
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredFor",
+        "requirements",
+        "reviewTime",
+        "ifRejected"
+      ],
+      "properties": {
+        "requiredFor": {
+          "enum": [
+            "nothing",
+            "first_customers",
+            "anyone",
+            "unknown"
+          ]
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/claim"
+          }
+        },
+        "reviewTime": {
+          "$ref": "#/$defs/waitTime"
+        },
+        "ifRejected": {
+          "$ref": "#/$defs/claim"
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symptom",
+          "cause",
+          "fix",
+          "evidence"
+        ],
+        "properties": {
+          "unknown": {
+            "$ref": "#/$defs/unknown"
+          },
+          "symptom": {
+            "type": "string"
+          },
+          "cause": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidenceIds"
+          }
+        }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "where",
+        "when",
+        "draft"
+      ],
+      "properties": {
+        "where": {
+          "type": "string"
+        },
+        "when": {
+          "type": "string"
+        },
+        "draft": {
+          "type": "string"
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "whyItMatters",
+          "howToResolve"
+        ],
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "whyItMatters": {
+            "type": "string"
+          },
+          "howToResolve": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "description": "Confirmed facts that no other part of the guide uses, and the page that shows them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "page",
+          "text",
+          "evidence"
+        ],
+        "properties": {
+          "page": {
+            "enum": [
+              "decide",
+              "set_up",
+              "approval"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "unknown": {
+            "$ref": "#/$defs/unknown"
+          },
+          "evidence": {
+            "$ref": "#/$defs/evidenceIds"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "claim",
+          "checkedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "tested",
+              "sourced",
+              "inferred"
+            ]
+          },
+          "claim": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "section": {
+            "description": "Heading on the page where the fact appears.",
+            "type": "string"
+          },
+          "source": {
+            "description": "Best first. official: the company the claim is about. company_guide: another company's guide. community: forums and personal posts.",
+            "enum": [
+              "official",
+              "company_guide",
+              "community"
+            ]
+          },
+          "check": {
+            "description": "Result of rereading the page without seeing how the guide was written.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "link",
+              "relevant",
+              "supports",
+              "by"
+            ],
+            "properties": {
+              "link": {
+                "enum": [
+                  "ok",
+                  "failed"
+                ]
+              },
+              "relevant": {
+                "enum": [
+                  "yes",
+                  "no"
+                ]
+              },
+              "supports": {
+                "description": "yes only if the page backs every part of the claim.",
+                "enum": [
+                  "yes",
+                  "partly",
+                  "no"
+                ]
+              },
+              "by": {
+                "enum": [
+                  "agent",
+                  "person"
+                ]
+              }
+            }
+          },
+          "attempt": {
+            "description": "What was done and what happened. No secrets.",
+            "type": "string"
+          },
+          "basedOn": {
+            "$ref": "#/$defs/evidenceIds"
+          },
+          "checkedAt": {
+            "$ref": "#/$defs/date"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "sourced"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "url",
+                "section",
+                "source",
+                "check"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "tested"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "attempt"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "inferred"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "basedOn"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "unknown": {
+      "description": "Set to true when there is no evidence. The page shows it as not confirmed.",
+      "const": true
+    },
+    "evidenceIds": {
+      "description": "If empty, the item must say it is unknown or estimated.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "evidence"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "unknown": {
+          "$ref": "#/$defs/unknown"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidenceIds"
+        }
+      }
+    },
+    "waitTime": {
+      "description": "What the provider says and what developers report, never merged. No evidence means unknown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "official",
+        "reported"
+      ],
+      "properties": {
+        "official": {
+          "$ref": "#/$defs/claim"
+        },
+        "reported": {
+          "$ref": "#/$defs/claim"
+        }
+      }
+    },
+    "duration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "basis",
+        "evidence"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "measured",
+            "provider_stated",
+            "estimated",
+            "unknown"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidenceIds"
+        }
+      }
+    }
+  }
+}

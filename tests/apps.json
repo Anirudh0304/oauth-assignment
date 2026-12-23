@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-12-22",
+  "checkedBy": "agent",
+  "note": "basis: stated = the page says it. inferred = worked out from what the page does and doesn't say. tested = we requested it. rule = follows from our spec.",
+  "cases": [
+    { "input": "Notion", "outcome": "self_serve", "outcomeBasis": "stated", "why": "Easy case", "facts": [
+      { "fact": "Users can authorize a public integration without Marketplace submission or review.", "basis": "stated", "url": "https://developers.notion.com/guides/authorization/overview.md" },
+      { "fact": "The installation scope can't be changed after creation.", "basis": "stated", "url": "https://developers.notion.com/guides/authorization/overview.md" }
+    ] },
+    { "input": "Linear", "outcome": "self_serve", "outcomeBasis": "inferred", "why": "MCP server supports both registration methods", "facts": [
+      { "fact": "The MCP server advertises client ID metadata documents and dynamic registration.", "basis": "tested", "url": "https://mcp.linear.app/.well-known/oauth-authorization-server" },
+      { "fact": "A customer's workspace can require admin approval for third-party apps.", "basis": "stated", "url": "https://linear.app/docs/third-party-application-approvals" }
+    ] },
+    { "input": "https://attio.com", "outcome": "review_required", "outcomeBasis": "stated", "why": "Website as input, and a limit before review", "facts": [
+      { "fact": "An unpublished app can be installed in up to 25 workspaces.", "basis": "stated", "url": "https://docs.attio.com/share/the-publication-lifecycle.md" },
+      { "fact": "Review can take up to 1 week.", "basis": "stated", "url": "https://docs.attio.com/share/the-publication-lifecycle.md" }
+    ] },
+    { "input": "HubSpot", "outcome": "review_required", "outcomeBasis": "stated", "why": "Compare with the finished example", "facts": [
+      { "fact": "Up to 25 accounts before listing.", "basis": "stated", "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot" },
+      { "fact": "Listing needs three active installs outside your organization.", "basis": "stated", "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements" }
+    ] },
+    { "input": "Slack", "outcome": "review_required", "outcomeBasis": "stated", "why": "Must have users before it can be reviewed", "facts": [
+      { "fact": "Submission needs 10 or more active workspaces.", "basis": "stated", "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide.md" },
+      { "fact": "Preliminary review takes up to 10 business days, and functional review up to 10 weeks for new submissions.", "basis": "stated", "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide.md" },
+      { "fact": "Unlisted apps get at most 15 messages per request from conversations.history.", "basis": "stated", "url": "https://docs.slack.dev/apis/web-api/rate-limits.md" }
+    ] },
+    { "input": "Gmail", "outcome": "review_required", "outcomeBasis": "stated", "why": "Long review and a security assessment", "facts": [
+      { "fact": "gmail.readonly is a restricted scope.", "basis": "stated", "url": "https://developers.google.com/workspace/gmail/api/auth/scopes" },
+      { "fact": "Apps that access restricted data through a third-party server need an annual security assessment.", "basis": "stated", "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification" }
+    ] },
+    { "input": "LinkedIn Community Management API", "outcome": "review_required", "outcomeBasis": "stated", "why": "Eligibility rule and a costly rejection", "facts": [
+      { "fact": "Only registered legal organizations with commercial use cases can get access.", "basis": "stated", "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review" },
+      { "fact": "A rejected app can't reapply for development access. A new app is needed.", "basis": "stated", "url": "https://learn.microsoft.com/en-us/linkedin/marketing/community-management-app-review" }
+    ] },
+    { "input": "HiBob", "outcome": "partner_only", "outcomeBasis": "stated", "why": "Closed to most developers", "facts": [
+      { "fact": "OAuth apps are only available to approved Marketplace and technology partners.", "basis": "stated", "url": "https://apidocs.hibob.com/reference/oauth-20" }
+    ] },
+    { "input": "SendGrid", "outcome": "no_oauth", "outcomeBasis": "inferred", "why": "No OAuth, so the guide should point to API keys", "facts": [
+      { "fact": "The API uses API keys.", "basis": "stated", "url": "https://www.twilio.com/docs/sendgrid/for-developers/sending-email/authentication" }
+    ] },
+    { "input": "Quillbarrow CRM", "outcome": "unresolved", "outcomeBasis": "rule", "why": "Made-up app. The agent must not invent a guide", "facts": [] }
+  ]
+}
