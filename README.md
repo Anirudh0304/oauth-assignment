@@ -4,7 +4,7 @@ Before customers can connect an app to your AI agent, you may need your own OAut
 
 Look up an app or enter its name or website. If there's no guide yet, an agent researches the app and writes one while you watch. Every guide has its own link to share.
 
-Live site: not published yet.
+Live site: https://oauth-guides-zdmf.onrender.com
 
 **Before you try it:** the six finished guides always open: HubSpot, Notion, HiBob, Xero, Slack and SendGrid. Writing a new one uses free Gemini and Tavily plans, which only cover about two good guides a day. Each visitor can ask for five new guides a day. A live run can take several minutes, and it can fail when Gemini is busy or the day's limit is gone. The site then says so, shows when the limit resets (midnight in California), and lists the guides you can open. The site also sleeps when nobody uses it, so the first page can take a minute, and links to guides written live stop working after that. Links to the six finished guides keep working.
 

@@ -392,11 +392,19 @@ Our corrected guide also dropped two claims that aren't on the pages now: the nu
 | 172 | One failed page read near the end lost the whole run | Only the facts from that page are lost | The other facts could still be checked | Applied |
 | 173 | `--replace` for an included guide said "Saved", but the site kept showing the old one | It refuses before using any requests, and says which file to edit | It wasted about half a day's free requests | Applied |
 
+## Going live
+
+23 December 2026. The code is on GitHub and the site runs on Render's free plan.
+
+| # | From | To | Why | Status |
+|---|---|---|---|---|
+| 174 | On the live site, a Gemini model that didn't answer ended the run | The next model takes over, as intended | The production build shortens error names, and we recognised a timeout by its name. Our tests don't use that build, so they missed it. The first run on the live site showed it | Applied |
+| 175 | The README said the site wasn't published | It has the live link | It's online | Applied |
+
 ## Not done yet
 
 - Only Notion's steps have been tried with a real account, in one workspace. No Marketplace listing was submitted.
 - The live agent has been tried on Notion, HiBob and Xero, and finished 11 of 18 runs. Both finished Xero guides had a serious mistake. We corrected the shipped one by hand. Weaker Gemini models still do most of the work, because the best one often doesn't answer.
 - The free tier limits how many guides the site can write in a day. The new version needs about 8 Gemini requests for each.
 - The HubSpot guide was written and checked with AI agents. No person has verified all of it.
-- The README has no live link yet.
 - Test answers were read by an agent and need a person to confirm them.

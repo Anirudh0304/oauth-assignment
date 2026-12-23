@@ -4,7 +4,7 @@ import { join } from "node:path";
 // Runs the whole agent against stand-ins for Gemini and Tavily that make mistakes on purpose.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { connectGemini, explain } from "../lib/agent/gemini.ts";
+import { connectGemini, explain, noAnswer } from "../lib/agent/gemini.ts";
 import { checkMcpServer, isPublicAddress, safeUrl, type GetJson } from "../lib/agent/mcp-check.ts";
 import { estimate, generateGuide, pickPages, removeFields, reviewItems, slugify, tidyCode, type Progress, type Result } from "../lib/agent/run.ts";
 import { connectTavily, markShortRows } from "../lib/agent/web.ts";
@@ -301,4 +301,13 @@ test("an MCP address we guessed only counts if a server answers there", async ()
   const read: GetJson = async () => ({ authorization_endpoint: "https://mcp.a.com/x" });
   for (const status of [404, 200, 403, null]) assert.equal(await checkMcpServer("https://mcp.a.com/mcp", read, async () => status), null, String(status));
   assert.equal((await checkMcpServer("https://mcp.a.com/mcp", read, async () => 401))?.server, "https://mcp.a.com/mcp");
+});
+
+test("a timeout is recognised when the build has shortened the error's name", () => {
+  const shortened = (message: string) => Object.assign(new Error(message), { name: "eS" });
+  assert.equal(noAnswer(shortened("Request timed out: TimeoutError: The operation was aborted due to timeout")), "timeout");
+  assert.equal(noAnswer(shortened("Unable to make request: TypeError: fetch failed")), "connection");
+  assert.match(explain(shortened("Request timed out")), /took too long/);
+  assert.equal(noAnswer(Object.assign(new Error("Request timed out"), { status: 504 })), null);
+  assert.equal(noAnswer(new Error("path /etc/x")), null);
 });

@@ -32,6 +32,14 @@ export class AgentError extends Error {}
 export type Usage = { requests: number; input: number; cached: number; output: number; searches: number; pages: number; models: Record<string, number> };
 export const noUsage = (): Usage => ({ models: {}, requests: 0, input: 0, cached: 0, output: 0, searches: 0, pages: 0 });
 
+/** Why a request got no answer at all, or null if it got one. The production build shortens class names, so this can't rely on the error's name alone. */
+export function noAnswer(error: unknown): "timeout" | "connection" | null {
+  const { status, name, message } = error as { status?: number; name?: string; message?: string };
+  if (status || error instanceof AgentError) return null;
+  if (/Timeout|Abort/.test(name ?? "") || /timed out|request (was )?aborted/i.test(message ?? "")) return "timeout";
+  return /Connection/.test(name ?? "") || /connection error|unable to make request|fetch failed/i.test(message ?? "") ? "connection" : null;
+}
+
 type Ask = {
   system: string;
   prompt: string;
@@ -94,8 +102,8 @@ async function withFallback<T>(models: string[], signal: AbortSignal, usage: Usa
         usage.models[model] = (usage.models[model] ?? 0) + 1;
         return reply;
       } catch (error) {
-        const { status, message, name } = error as { status?: number; message?: string; name?: string };
-        const stuck = !status && /Timeout|Connection/.test(name ?? "");
+        const { status, message } = error as { status?: number; message?: string };
+        const stuck = noAnswer(error) !== null;
         if (signal.aborted || !(stuck || status === 429 || (status && status >= 500))) throw error;
         failure = error;
         console.error(`Gemini ${model}: ${stuck ? "no answer in time" : `status ${status}`}`);
@@ -119,23 +127,22 @@ export const USED_UP = "This site has used up its free Gemini requests for today
 
 /** How much of the daily limit is gone, if that's why this failed. A model that never answers counts too, once most others are used up. */
 export function limitBehind(error: unknown): "most" | "none" | null {
-  const { status, name } = error as { status?: number; name?: string };
+  const { status } = error as { status?: number };
   const { left } = dailyLimit();
-  const noAnswer = !status && !(error instanceof AgentError) && /Timeout|Abort|Connection/.test(name ?? "");
-  return (left === "most" || left === "none") && (status === 429 || (status && status >= 500) || noAnswer) ? left : null;
+  return (left === "most" || left === "none") && (status === 429 || (status && status >= 500) || noAnswer(error)) ? left : null;
 }
 
 /** Turns any failure into one plain sentence. Details go to the server log, never to the visitor. */
 export function explain(error: unknown): string {
   if (error instanceof AgentError) return error.message;
-  const { status, name, message } = error as { status?: number; name?: string; message?: string };
+  const { status, message } = error as { status?: number; message?: string };
   // Gemini answers 400 to a key it doesn't know.
   if (status === 401 || status === 403 || (status === 400 && /api key/i.test(message ?? ""))) return "New guides are switched off here because this server's Gemini key doesn't work.";
   const limit = limitBehind(error);
   if (limit === "none") return USED_UP;
   if (limit === "most") return "This site has used up most of its free Gemini requests for today, and the models that are left are too busy.";
   if (status === 429 || (status && status >= 500)) return "Gemini is busy right now. Try again in a few minutes.";
-  if (/Timeout|Abort/.test(name ?? "")) return "This took too long, so we stopped. Try again.";
-  if (/Connection/.test(name ?? "")) return "We couldn't reach Gemini. Try again.";
+  if (noAnswer(error) === "timeout") return "This took too long, so we stopped. Try again.";
+  if (noAnswer(error) === "connection") return "We couldn't reach Gemini. Try again.";
   return "Something went wrong while writing this guide. Try again.";
 }
