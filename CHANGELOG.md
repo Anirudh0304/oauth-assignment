@@ -400,6 +400,9 @@ Our corrected guide also dropped two claims that aren't on the pages now: the nu
 |---|---|---|---|---|
 | 174 | On the live site, a Gemini model that didn't answer ended the run | The next model takes over, as intended | The production build shortens error names, and we recognised a timeout by its name. Our tests don't use that build, so they missed it. The first run on the live site showed it | Applied |
 | 175 | The README said the site wasn't published | It has the live link | It's online | Applied |
+| 176 | A README of about 1,700 words | About 900. It keeps the setup, key decisions, main findings and limitations | The assignment asks for a short one. The detail is in this log | Applied |
+
+One finding from the Notion test was only in the README: new connections start with more permissions than most apps need, so the guide says to turn off the ones your app does not need.
 
 ## Not done yet
 
