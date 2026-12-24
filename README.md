@@ -53,13 +53,14 @@ To put it online, create a Blueprint from this repository in [Render](https://re
 - **Notion, with a real account:** a person signed in and approved access, and the agent did the rest. Every request worked. It also showed things the guide had missed, such as a refresh stopping the old access token straight away.
 - **HubSpot, against its live pages:** 4 of the first 25 facts weren't fully supported, so every fact now has to pass that check. Later, every fact was right but a step left out two required values, so we check the finished text too.
 - **Xero, an app the agent had never tried:** it said any customer could connect, but Xero limits you to 50 organisations until it certifies your app. The agent now looks up limits every time and can't treat silence as a yes. We corrected this guide by hand.
+- **Attio, written live with the current version:** it took 6 minutes. The main answer was right: 25 workspaces before a review, which takes up to a week. But the steps left out turning on OAuth, adding the redirect address and submitting the app, so someone following them would get stuck. We haven't fixed this yet.
 - **Slack and SendGrid:** a second agent checked all 65 sourced facts. It found one outdated fact and some misleading advice, and we corrected both guides.
 - **Couldn't confirm:** how long reviews really take for HubSpot and Notion. We found no developer reports that we could open and check.
 
 ## Limitations
 
 - **Only Notion's setup has been tried for real**, in one workspace and without submitting a listing. The other guides come from documentation, and work times are rough estimates.
-- **The live agent isn't fully dependable.** Eleven of its first 18 real runs finished. Both Xero guides it wrote had mistakes. We fixed the causes we found, but no full run has finished with all the fixes yet.
+- **The live agent isn't fully dependable.** Twelve of its first 19 real runs finished. Both Xero guides it wrote had mistakes, and we fixed the causes we found. One full run, for Attio, has finished with all the fixes. Its steps had gaps, as described above.
 - **Live guides are thinner than the included ones.** The agent wrote the first versions of Notion, HiBob and Xero, and a second check filled the gaps. The other three were written with AI agents in coding sessions. No person has verified everything in the six.
 - **It only reads public pages**, and nothing rechecks a guide after its date.
 - **There are six guides, and the goal is 100.** We chose six different cases: an optional review (Notion), a review after 25 accounts (HubSpot), partners only (HiBob), certification on a paid plan (Xero), a long review that needs users first (Slack), and no OAuth that we could find (SendGrid).

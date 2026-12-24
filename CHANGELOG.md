@@ -404,10 +404,28 @@ Our corrected guide also dropped two claims that aren't on the pages now: the nu
 
 One finding from the Notion test was only in the README: new connections start with more permissions than most apps need, so the guide says to turn off the ones your app does not need.
 
+## One live run with all the fixes: Attio
+
+24 December 2026. We ran the agent once on Attio, an app it had never tried, using the current code. It finished in 6 minutes 18 seconds with 8 Gemini requests, 9 searches and 16 pages. Several models were busy or didn't answer, and the next one took over each time. Of 30 facts, 29 passed the check. We then compared the guide with Attio's own pages.
+
+- **Right:** the main answer. Up to 25 workspaces can connect before a review, and Attio aims to finish reviews within a week. The sign-in addresses, the token request and most listing rules are right too.
+- **Wrong or unsupported:** it says the agent can create the app and set its scopes alone, but a person has to sign in to the console. It says to resubmit after a rejection, which Attio's pages we read don't say. It calls screenshots in listing images the biggest blocker, instead of the 25-workspace limit.
+- **Missing:** the steps to turn on OAuth, add the redirect address and submit the app for review. The token request also leaves out `redirect_uri`, which Attio's own example sends. It also leaves out the names of scopes, the limit of 25 writes a second, that tokens don't currently expire, and that every plan includes the API. The warning customers see before approval is only in the evidence.
+- **Not checked:** how the guide looks on the site. The preview needed someone to approve it, and this was an automatic run.
+
+No code changed. These fixes came out of it:
+
+| # | From | To | Why | Status |
+|---|---|---|---|---|
+| 177 | Setup steps can leave out turning on OAuth, the redirect address and the submission | Our rules require a redirect address step for every OAuth guide, and a submission step when a review is needed | Someone following the Attio steps in order would get stuck at sign-in | Proposed |
+| 178 | The writer can give a console step to the agent alone | A step in a provider's console needs a person to sign in first | The agent has no login | Proposed |
+| 179 | "Resubmit" can cite a fact that only mentions rejection | If no fact covers trying again, the guide says we didn't find an answer | The text check let this one through | Proposed |
+| 180 | The README said 11 of 18 live runs finished, and none with all the fixes | 12 of 19, including one with all the fixes, and what that guide got wrong | It changed with this run | Applied |
+
 ## Not done yet
 
 - Only Notion's steps have been tried with a real account, in one workspace. No Marketplace listing was submitted.
-- The live agent has been tried on Notion, HiBob and Xero, and finished 11 of 18 runs. Both finished Xero guides had a serious mistake. We corrected the shipped one by hand. Weaker Gemini models still do most of the work, because the best one often doesn't answer.
+- The live agent has been tried on Notion, HiBob, Xero and Attio, and finished 12 of 19 runs. Both finished Xero guides had a serious mistake. We corrected the shipped one by hand. Weaker Gemini models still do most of the work, because the best one often doesn't answer.
 - The free tier limits how many guides the site can write in a day. The new version needs about 8 Gemini requests for each.
 - The HubSpot guide was written and checked with AI agents. No person has verified all of it.
 - Test answers were read by an agent and need a person to confirm them.
